@@ -11,3 +11,5 @@ Thumbs.db
 # dibuat otomatis oleh npm run scan / build Vercel
 projek/daftar.json
 .vercel/
+.vercel
+.env*

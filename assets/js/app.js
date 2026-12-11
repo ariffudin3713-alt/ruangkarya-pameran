@@ -210,7 +210,7 @@
 
   /* Ambil daftar folder karya: API server dulu, lalu projek/daftar.json (hosting statis). */
   async function loadFolderWorks() {
-    const sources = ["/api/projek", "projek/daftar.json"];
+    const sources = ["/api/projek", "/projek/daftar.json"];
     for (const src of sources) {
       try {
         const res = await fetch(src, { cache: "no-store" });
@@ -622,7 +622,9 @@
     if (!value) return "";
     const raw = String(value).trim();
     if (!raw) return "";
-    if (/^(demo\/|projek\/|\.{1,2}\/|\/)/i.test(raw)) return raw;
+    // Karya lokal selalu diarahkan dari root situs, karena galeri ada di /pameran/.
+    if (/^(demo\/|projek\/)/i.test(raw)) return "/" + raw;
+    if (/^(\.{1,2}\/|\/)/i.test(raw)) return raw;
     return isSafeURL(raw) ? raw : "";
   }
 

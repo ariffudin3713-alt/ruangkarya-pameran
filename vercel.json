@@ -3,5 +3,9 @@
   "framework": null,
   "installCommand": "echo skip-install",
   "buildCommand": "node scripts/scan-projek.mjs",
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "redirects": [
+    { "source": "/rpl.html", "destination": "/", "permanent": false },
+    { "source": "/pameran", "destination": "/pameran/", "permanent": false }
+  ]
 }

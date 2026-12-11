@@ -12,7 +12,8 @@ Butuh Node.js 18+.
 npm start
 ```
 
-Lalu buka <http://localhost:4173>. Perintah `npm run dev` sama saja.
+Lalu buka <http://localhost:4173> (beranda Jurusan RPL) atau
+<http://localhost:4173/pameran/> (galeri pameran). Perintah `npm run dev` sama saja.
 
 Alternatif tanpa npm:
 
@@ -42,7 +43,9 @@ node server.mjs
 
 ```
 web pameran/
-├─ index.html               # Halaman utama + modal detail + modal tambah karya
+├─ index.html               # Beranda: landing page Jurusan RPL
+├─ pameran/
+│  └─ index.html            # Galeri pameran + modal detail + modal tambah karya (/pameran/)
 ├─ server.mjs               # Server statis lokal (port 4173)
 ├─ package.json
 ├─ assets/

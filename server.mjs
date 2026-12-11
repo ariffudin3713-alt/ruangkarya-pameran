@@ -87,7 +87,7 @@ const server = http.createServer(async (req, res) => {
       `<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>${notFound ? "404" : "500"}</title>` +
         `<body style="font-family:system-ui;padding:40px;background:#fff9f0;color:#16151a">` +
         `<h1 style="font-size:28px">${notFound ? "Halaman tidak ditemukan" : "Terjadi kesalahan server"}</h1>` +
-        `<p><a href="/" style="color:#2f5bff">Kembali ke RuangKarya</a></p></body></html>`
+        `<p><a href="/" style="color:#2f5bff">Kembali ke beranda</a></p></body></html>`
     );
   }
 });
