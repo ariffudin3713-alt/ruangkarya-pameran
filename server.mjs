@@ -1,7 +1,8 @@
 import http from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { scanProjek } from "./scripts/scan-projek.mjs";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT) || 4173;
@@ -19,21 +20,57 @@ const types = {
   ".webp": "image/webp",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".ttf": "font/ttf",
+  ".gif": "image/gif",
+  ".avif": "image/avif",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+  ".ogg": "audio/ogg",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".wasm": "application/wasm",
+  ".webmanifest": "application/manifest+json",
   ".txt": "text/plain; charset=utf-8",
   ".md": "text/plain; charset=utf-8",
 };
+
+function forbidden(res) {
+  res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+  res.end("Forbidden");
+}
 
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
     let pathname = decodeURIComponent(url.pathname);
+
+    // Daftar folder karya di projek/ (dipindai ulang setiap permintaan).
+    if (pathname === "/api/projek") {
+      const works = await scanProjek();
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(JSON.stringify(works));
+      return;
+    }
+
     if (pathname === "/") pathname = "/index.html";
 
-    const target = path.resolve(root, "." + pathname);
-    if (!target.startsWith(root + path.sep)) {
-      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Forbidden");
-      return;
+    // Jangan pernah sajikan file tersembunyi (.env, .git, .vercel) atau node_modules.
+    const segments = pathname.split("/").filter(Boolean);
+    if (segments.some((s) => s.startsWith(".") || s === "node_modules")) return forbidden(res);
+
+    let target = path.resolve(root, "." + pathname);
+    if (!target.startsWith(root + path.sep)) return forbidden(res);
+
+    // Folder → index.html di dalamnya (redirect dulu agar path relatif benar).
+    const info = await stat(target).catch(() => null);
+    if (info && info.isDirectory()) {
+      if (!url.pathname.endsWith("/")) {
+        res.writeHead(301, { Location: url.pathname + "/" + url.search });
+        res.end();
+        return;
+      }
+      target = path.join(target, "index.html");
     }
 
     const data = await readFile(target);

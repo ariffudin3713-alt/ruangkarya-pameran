@@ -118,7 +118,7 @@
     const raw = String(value).trim();
     if (!raw) return false;
     if (raw.startsWith("//")) return false;
-    if (/^(demo\/|\.{1,2}\/|\/)/i.test(raw)) return true;
+    if (/^(demo\/|projek\/|\.{1,2}\/|\/)/i.test(raw)) return true;
     try {
       const url = new URL(raw, window.location.href);
       return (url.protocol === "http:" || url.protocol === "https:") && url.origin === window.location.origin;
@@ -139,6 +139,9 @@
   /* ---------- state ---------- */
   let customWorks = loadJSON(CUSTOM_KEY, []);
   if (!Array.isArray(customWorks)) customWorks = [];
+
+  /* Karya dari subfolder projek/ (diisi oleh loadFolderWorks). */
+  let folderWorks = [];
 
   let voteDelta = loadJSON(VOTES_KEY, {});
   if (!voteDelta || typeof voteDelta !== "object" || Array.isArray(voteDelta)) voteDelta = {};
@@ -187,8 +190,8 @@
   function getBaseLikes(id) {
     const seed = SEED.find((w) => w.id === id);
     if (seed) return Number(seed.baseLikes) || 0;
-    const custom = customWorks.find((w) => w.id === id);
-    return Number(custom && custom.baseLikes) || 0;
+    const other = customWorks.find((w) => w.id === id) || folderWorks.find((w) => w.id === id);
+    return Number(other && other.baseLikes) || 0;
   }
 
   function getVotes(id) {
@@ -201,7 +204,35 @@
 
   function getAllWorks() {
     const customs = customWorks.map((w) => ({ ...w, isCustom: true }));
-    return [...customs, ...SEED.map((w) => ({ ...w, isCustom: false }))];
+    const folders = folderWorks.map((w) => ({ ...w, isCustom: false, isFolder: true }));
+    return [...customs, ...folders, ...SEED.map((w) => ({ ...w, isCustom: false }))];
+  }
+
+  /* Ambil daftar folder karya: API server dulu, lalu projek/daftar.json (hosting statis). */
+  async function loadFolderWorks() {
+    const sources = ["/api/projek", "projek/daftar.json"];
+    for (const src of sources) {
+      try {
+        const res = await fetch(src, { cache: "no-store" });
+        if (!res.ok) continue;
+        const list = await res.json();
+        if (!Array.isArray(list)) continue;
+        const accentKeys = Object.keys(ACCENTS);
+        folderWorks = list
+          .filter((w) => w && w.id && w.title && w.demo)
+          .map((w) => {
+            if (w.palette && w.palette.c1) return w;
+            const key = String(w.folder || w.id);
+            const hash = [...key].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+            const accent = accentKeys.length ? accentKeys[hash % accentKeys.length] : null;
+            return { ...w, palette: makePalette(w.category, accent) };
+          });
+        return true;
+      } catch {
+        /* coba sumber berikutnya */
+      }
+    }
+    return false;
   }
 
   function getWorkById(id) {
@@ -323,7 +354,7 @@
     const title = escapeHTML(work.thumbTitle || work.title);
     const tagline = escapeHTML(work.tagline || "Karya web siswa");
     const emoji = escapeHTML(work.emoji || "✦");
-    const url = escapeHTML((work.demo || "demo.local").replace(/^https?:\/\//, "").replace(/\.html$/, ".school"));
+    const url = work.folder ? escapeHTML(work.folder + ".projek") : escapeHTML((work.demo || "demo.local").replace(/^https?:\/\//, "").replace(/\.html$/, ".school"));
 
     return `
       <span class="thumb" style="${paletteStyle(p)}">
@@ -591,7 +622,7 @@
     if (!value) return "";
     const raw = String(value).trim();
     if (!raw) return "";
-    if (/^(demo\/|\.{1,2}\/|\/)/i.test(raw)) return raw;
+    if (/^(demo\/|projek\/|\.{1,2}\/|\/)/i.test(raw)) return raw;
     return isSafeURL(raw) ? raw : "";
   }
 
@@ -701,7 +732,7 @@
       </div>
 
       <div class="detail-foot">
-        <span>${work.isCustom ? "Ditambahkan pengunjung · tersimpan di browser ini." : "Karya contoh pameran."}</span>
+        <span>${work.isCustom ? "Ditambahkan pengunjung · tersimpan di browser ini." : work.isFolder ? `Dimuat otomatis dari folder projek/${escapeHTML(work.folder || "")}.` : "Karya contoh pameran."}</span>
         ${work.isCustom ? `<button class="detail-delete" type="button" data-delete="${escapeHTML(work.id)}">Hapus karya ini</button>` : ""}
       </div>
     `;
@@ -1119,6 +1150,11 @@
     bindEvents();
     setupReveal();
     setupParallax();
+
+    loadFolderWorks().then((found) => {
+      if (!found || !folderWorks.length) return;
+      renderGrid();
+    });
   }
 
   init();

@@ -1,0 +1,12 @@
+.git
+.vercel
+**/.vercel
+node_modules
+**/node_modules
+.env
+.env.*
+**/.env
+**/.env.*
+*.local
+**/*.local
+*.log

@@ -1,6 +1,6 @@
 /* =========================================================
    RuangKarya — data karya contoh (seed)
-   Semua tautan demo mengarah ke file lokal di folder /demo
+   Semua tautan demo mengarah ke file lokal di folder /projek
    ========================================================= */
 
 window.PAMERAN_SEED = [
@@ -21,7 +21,7 @@ window.PAMERAN_SEED = [
       "Arahkan kursor ke grafik batang untuk melihat rincian angkanya.",
       "Gunakan menu di samping untuk berpindah antar metrik."
     ],
-    demo: "demo/ecotrack.html",
+    demo: "projek/ecotrack.html",
     repo: "https://github.com/nadiapram/ecotrack",
     baseLikes: 214,
     palette: { c1: "#0D2E24", c2: "#2FBF8F", c3: "#DFF7EC" },
@@ -46,7 +46,7 @@ window.PAMERAN_SEED = [
       "Klik tombol “Pesan Sekarang” untuk mencoba interaksi pemesanan.",
       "Coba perkecil jendela browser untuk melihat versi mobile-nya."
     ],
-    demo: "demo/kopi-senja.html",
+    demo: "projek/kopi-senja.html",
     repo: "https://github.com/rakamhndra/kopi-senja",
     baseLikes: 168,
     palette: { c1: "#332016", c2: "#C98B4B", c3: "#F5E6D3" },
@@ -71,7 +71,7 @@ window.PAMERAN_SEED = [
       "Tekan tombol panah atau tombol tutup untuk keluar dari detail.",
       "Coba mode gelap lewat tombol di kanan atas."
     ],
-    demo: "demo/batikara.html",
+    demo: "projek/batikara.html",
     repo: "https://github.com/salsabilaayu/batikara",
     baseLikes: 132,
     palette: { c1: "#3C1626", c2: "#D96A55", c3: "#F8E4DA" },
@@ -96,7 +96,7 @@ window.PAMERAN_SEED = [
       "Centang tugas yang sudah selesai dan lihat cincin progres terisi.",
       "Muat ulang halaman — daftar tugas tetap tersimpan."
     ],
-    demo: "demo/studyflow.html",
+    demo: "projek/studyflow.html",
     repo: "https://github.com/timcodefour/studyflow",
     baseLikes: 97,
     palette: { c1: "#252266", c2: "#7C7CF6", c3: "#EAE8FF" },
@@ -121,7 +121,7 @@ window.PAMERAN_SEED = [
       "Makan titik neon untuk menambah skor dan panjang badan.",
       "Hindari dinding dan badanmu sendiri. Kecepatan naik setiap 5 poin."
     ],
-    demo: "demo/neon-snake.html",
+    demo: "projek/neon-snake.html",
     repo: "https://github.com/arkawbw/neon-snake",
     baseLikes: 305,
     palette: { c1: "#080B24", c2: "#2EE6B0", c3: "#FF3D7F" },
@@ -146,7 +146,7 @@ window.PAMERAN_SEED = [
       "Cocokkan seluruh 8 pasangan sebelum waktu habis.",
       "Semakin sedikit langkah, semakin tinggi skormu."
     ],
-    demo: "demo/kartu-nusantara.html",
+    demo: "projek/kartu-nusantara.html",
     repo: "https://github.com/kiranayoga/kartu-nusantara",
     baseLikes: 187,
     palette: { c1: "#2A1846", c2: "#B78CFF", c3: "#FFC93C" },
@@ -171,7 +171,7 @@ window.PAMERAN_SEED = [
       "Tangkap dua hantu berturut-turut untuk membangun kombo.",
       "Hindari hantu merah — dia mengurangi satu nyawa."
     ],
-    demo: "demo/hantu-ketuk.html",
+    demo: "projek/hantu-ketuk.html",
     repo: "https://github.com/fikrirmdn/hantu-ketuk",
     baseLikes: 149,
     palette: { c1: "#141B33", c2: "#6C7CFF", c3: "#FF8A3D" },
@@ -196,7 +196,7 @@ window.PAMERAN_SEED = [
       "AI akan membalas dengan O. Bariskan tiga tanda untuk menang.",
       "Papan skor tersimpan selama halaman belum dimuat ulang."
     ],
-    demo: "demo/tiga-baris.html",
+    demo: "projek/tiga-baris.html",
     repo: "https://github.com/mayakusuma/tiga-baris",
     baseLikes: 121,
     palette: { c1: "#0E1626", c2: "#5C9DFF", c3: "#FF7A9C" },
@@ -221,7 +221,7 @@ window.PAMERAN_SEED = [
       "Ketuk secepat mungkin begitu hijau muncul.",
       "Selesaikan 5 ronde untuk melihat rata-rata dan rekor terbaikmu."
     ],
-    demo: "demo/refleks-kilat.html",
+    demo: "projek/refleks-kilat.html",
     repo: "https://github.com/devanprtm/refleks-kilat",
     baseLikes: 88,
     palette: { c1: "#2B0F1C", c2: "#FF4D6D", c3: "#FFD166" },

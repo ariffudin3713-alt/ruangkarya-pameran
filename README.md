@@ -55,7 +55,10 @@ web pameran/
 │  └─ js/
 │     ├─ data.js            # 9 karya contoh + palet aksen
 │     └─ app.js             # Seluruh logika aplikasi
-└─ demo/
+├─ scripts/
+│  └─ scan-projek.mjs       # Pemindai folder karya di projek/
+└─ projek/
+   ├─ <folder karya>/       # Tiap subfolder ber-index.html tampil otomatis
    ├─ base.css              # Gaya dasar bersama halaman demo
    ├─ ecotrack.html         # Web — dashboard jejak karbon
    ├─ kopi-senja.html       # Web — landing page kedai kopi
@@ -84,13 +87,49 @@ skor/rekor sendiri (mis. `neon_snake_best_v1`, `refleks_best_v1`).
 
 ## Menambah karya contoh
 
-Tambahkan objek baru ke array `window.PAMERAN_SEED`, lalu letakkan halaman demonya di `demo/`.
+Tambahkan objek baru ke array `window.PAMERAN_SEED`, lalu letakkan halaman demonya di `projek/`.
 Field yang dipakai: `id`, `title`, `thumbTitle`, `tagline`, `creator`, `className`,
 `category` (`web`/`game`), `description`, `tech`, `howTo`, `demo`, `repo`, `baseLikes`,
 `palette` (`{ c1, c2, c3 }`), `emoji`, `award`, dan `createdAt`.
 
-Tautan demo relatif (mis. `demo/karya-baru.html`) akan disematkan di iframe. Tautan eksternal
+Tautan demo relatif (mis. `projek/karya-baru.html`) akan disematkan di iframe. Tautan eksternal
 dibuka di tab baru karena banyak situs memblokir iframe.
+
+## Menampilkan folder karya otomatis
+
+Taruh folder karya di dalam `projek/`. Setiap subfolder yang punya **`index.html`** langsung
+muncul di galeri (cukup muat ulang halaman, server tidak perlu di-restart):
+
+```
+projek/
+├─ Web/            → index.html, style.css, script.js
+└─ projek umkm/    → index.html, css/, ...
+```
+
+- Judul dan deskripsi diambil dari `<title>` dan `<meta name="description">` di `index.html`.
+- Kategori otomatis `web`; folder/judul yang mengandung kata "game" dianggap `game`.
+- Agar data lebih lengkap, tambahkan `karya.json` di dalam folder (semua field opsional):
+
+```json
+{
+  "title": "Resep Nusantara",
+  "creator": "Nama Siswa",
+  "className": "XI RPL 1",
+  "category": "web",
+  "tagline": "Resep dari Sabang sampai Merauke",
+  "description": "Penjelasan singkat karya.",
+  "tech": ["HTML", "CSS", "JavaScript"],
+  "howTo": ["Ketik nama makanan di kolom cari.", "Klik kartu resep untuk detail."],
+  "repo": "https://github.com/...",
+  "emoji": "🍜"
+}
+```
+
+- Path di dalam karya harus **relatif** (`style.css`, `css/style.css`), bukan diawali `/`.
+- Karya yang butuh build (mis. Tailwind) harus sudah di-build; yang ditampilkan adalah file jadinya.
+- Server **tidak** menyajikan file/folder berawalan titik (`.env.local`, `.git`, `.vercel`) maupun `node_modules`.
+- Hosting statis tanpa Node (GitHub Pages, dsb.): jalankan `npm run scan` untuk membuat
+  `projek/daftar.json`, lalu ikut unggah file itu. Ulangi setiap ada folder baru.
 
 ## Catatan
 
