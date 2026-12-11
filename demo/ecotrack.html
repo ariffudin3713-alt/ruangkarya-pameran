@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoTrack — Dashboard Jejak Karbon Sekolah</title>
+  <link rel="stylesheet" href="base.css" />
+  <style>
+    :root {
+      --bg: #eef5f0;
+      --card: #ffffff;
+      --line: #dce8e0;
+      --ink: #122a20;
+      --muted: #6b7f74;
+      --green: #0d3328;
+      --mint: #2fbf8f;
+      --sun: #ffc53d;
+    }
+    body { background: var(--bg); color: var(--ink); }
+    .app { display: grid; grid-template-columns: 218px minmax(0, 1fr); min-height: 100vh; }
+
+    .sidebar {
+      position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 22px;
+      padding: 22px 16px;
+      background: var(--green); color: #dcefe6;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+    .logo__mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--mint); font-size: 18px; }
+    .logo b { display: block; font-family: var(--font-display); font-size: 18px; letter-spacing: -0.03em; line-height: 1.1; color: #fff; }
+    .logo small { display: block; color: #8fb2a4; font-size: 9.5px; letter-spacing: 0.04em; }
+    .nav { display: flex; flex-direction: column; gap: 3px; }
+    .nav__label { padding: 0 10px 7px; color: #6f9486; font-size: 9px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+    .nav button {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px;
+      border: 0; border-radius: 9px; background: transparent; color: #a9c6b9;
+      font-size: 12.5px; font-weight: 600; text-align: left;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .nav button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
+    .nav button:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .nav button.is-active { background: rgba(47, 191, 143, 0.16); color: #fff; box-shadow: inset 2px 0 0 var(--mint); }
+    .nav button.is-active svg { color: var(--mint); }
+    .side-card { margin-top: auto; padding: 14px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; background: rgba(255, 255, 255, 0.05); }
+    .side-card p { color: #9dbdaf; font-size: 10.5px; line-height: 1.5; }
+    .side-card b { display: flex; align-items: baseline; gap: 4px; margin-top: 6px; color: #fff; font-family: var(--font-display); font-size: 24px; letter-spacing: -0.03em; }
+    .side-card b small { color: #9dbdaf; font-family: var(--font-body); font-size: 10px; font-weight: 600; }
+    .mini-progress { height: 5px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, 0.13); }
+    .mini-progress i { display: block; width: 78%; height: 100%; border-radius: inherit; background: var(--mint); }
+    .profile { display: flex; align-items: center; gap: 9px; padding: 0 4px; }
+    .avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #f4c76b; color: #3b2a06; font-size: 10px; font-weight: 800; }
+    .profile b { display: block; color: #e9f5ef; font-size: 11.5px; line-height: 1.3; }
+    .profile small { display: block; color: #7fa294; font-size: 9.5px; }
+
+    .main { min-width: 0; padding: 24px clamp(18px, 3vw, 30px) 34px; }
+    .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .hello { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .topbar h1 { margin-top: 2px; font-family: var(--font-display); font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.035em; line-height: 1.1; }
+    .tools { display: flex; align-items: center; gap: 8px; }
+    .period { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    .period button { padding: 5px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 700; }
+    .period button.is-active { background: var(--green); color: #fff; }
+    .export { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); font-size: 10.5px; font-weight: 700; }
+    .export:hover { border-color: var(--green); background: #f3faf6; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+    .kpi { position: relative; overflow: hidden; padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--card); }
+    .kpi__label { color: var(--muted); font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .kpi__value { display: flex; align-items: baseline; gap: 4px; margin-top: 6px; font-family: var(--font-display); font-size: clamp(23px, 2.4vw, 29px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+    .kpi__value small { color: var(--muted); font-family: var(--font-body); font-size: 9.5px; font-weight: 600; letter-spacing: 0; }
+    .kpi__delta { display: inline-flex; align-items: center; gap: 3px; margin-top: 8px; padding: 2px 6px; border-radius: 5px; background: #e6f7ef; color: #16815e; font-size: 9px; font-weight: 800; }
+    .kpi__delta--warn { background: #fff3d6; color: #9a6b00; }
+    .kpi__spark { position: absolute; right: 10px; bottom: 12px; display: flex; align-items: flex-end; gap: 2px; height: 30px; opacity: 0.55; }
+    .kpi__spark i { width: 4px; border-radius: 2px; background: #bfe8d7; }
+    .kpi__spark i:nth-child(1) { height: 30%; }
+    .kpi__spark i:nth-child(2) { height: 48%; }
+    .kpi__spark i:nth-child(3) { height: 38%; }
+    .kpi__spark i:nth-child(4) { height: 64%; }
+    .kpi__spark i:nth-child(5) { height: 80%; background: var(--mint); }
+
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); min-width: 0; }
+    .card--wide { grid-column: span 2; }
+    .card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .card__head h2 { font-family: var(--font-display); font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
+    .card__head p { color: var(--muted); font-size: 10px; }
+    .card__head .link { padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font-size: 9px; font-weight: 700; }
+    .card__head .link:hover { border-color: var(--green); color: var(--green); }
+
+    .chart { display: flex; align-items: flex-end; gap: 7px; height: 150px; margin-top: 18px; padding: 0 2px; }
+    .bar-wrap { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 100%; }
+    .bar { position: relative; width: 100%; max-width: 34px; height: 0; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, #55d3a8, #1e8e69); transition: height 0.7s var(--ease); cursor: pointer; }
+    .bar:hover { filter: brightness(1.08); }
+    .bar.is-peak { background: linear-gradient(180deg, #ffd267, #e4a51f); }
+    .bar__tip { position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); padding: 2px 5px; border-radius: 4px; background: var(--green); color: #fff; font-size: 8px; font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity 0.15s ease; pointer-events: none; }
+    .bar:hover .bar__tip { opacity: 1; }
+    .bar-label { color: var(--muted); font-size: 8px; font-weight: 600; }
+    .chart__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 9px; }
+    .chart__foot b { color: var(--ink); }
+
+    .donut-wrap { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+    .donut { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 104px; height: 104px; border-radius: 50%; background: conic-gradient(#2fbf8f 0 46%, #ffc53d 46% 74%, #8fb8ff 74% 90%, #ff8a6a 90% 100%); }
+    .donut::before { content: ""; position: absolute; width: 70px; height: 70px; border-radius: 50%; background: #fff; }
+    .donut__center { position: relative; z-index: 1; text-align: center; }
+    .donut__center b { display: block; font-family: var(--font-display); font-size: 19px; letter-spacing: -0.04em; line-height: 1; }
+    .donut__center span { display: block; margin-top: 2px; color: var(--muted); font-size: 8px; }
+    .legend { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 0; }
+    .legend div { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 9.5px; }
+    .legend i { width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; }
+    .legend b { margin-left: auto; color: var(--ink); font-size: 9.5px; }
+
+    .activity { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
+    .activity__row { display: flex; align-items: center; gap: 9px; padding: 8px 4px; border-bottom: 1px dashed var(--line); }
+    .activity__row:last-child { border-bottom: 0; }
+    .activity__icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #eef8f2; font-size: 13px; flex-shrink: 0; }
+    .activity__row p { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 600; line-height: 1.35; }
+    .activity__row small { display: block; color: var(--muted); font-size: 8.5px; font-weight: 500; }
+    .activity__kg { color: #16815e; font-size: 9.5px; font-weight: 800; white-space: nowrap; }
+
+    .targets { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
+    .target__row { font-size: 9.5px; }
+    .target__top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-weight: 600; }
+    .target__top b { color: var(--ink); font-size: 9.5px; }
+    .track { height: 6px; margin-top: 5px; overflow: hidden; border-radius: 999px; background: #eaf1ed; }
+    .track i { display: block; height: 100%; border-radius: inherit; background: var(--mint); }
+    .track i.sun { background: var(--sun); }
+    .track i.blue { background: #8fb8ff; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 18px; z-index: 20; transform: translate(-50%, 12px);
+      padding: 9px 14px; border-radius: 9px; background: var(--green); color: #fff;
+      font-size: 11px; font-weight: 600; box-shadow: 0 12px 30px -14px rgba(0,0,0,.5);
+      opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s var(--ease);
+    }
+    .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
+      .nav { flex-direction: row; flex-wrap: wrap; gap: 2px; }
+      .nav__label, .side-card, .profile { display: none; }
+      .nav button { width: auto; padding: 7px 9px; }
+      .logo { margin-right: auto; }
+    }
+    @media (max-width: 860px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid { grid-template-columns: 1fr; }
+      .card--wide { grid-column: auto; }
+      .main { padding-top: 18px; }
+    }
+    @media (max-width: 520px) {
+      .topbar h1 { font-size: 21px; }
+      .tools { width: 100%; }
+      .period { flex: 1; }
+      .period button { flex: 1; }
+      .export { flex-shrink: 0; }
+      .donut-wrap { align-items: flex-start; }
+      .donut { width: 92px; height: 92px; }
+      .donut::before { width: 62px; height: 62px; }
+      .kpi__spark { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo__mark" aria-hidden="true">🌱</span>
+        <div><b>EcoTrack</b><small>SMA Negeri 1 Nusantara</small></div>
+      </div>
+
+      <nav class="nav" aria-label="Menu dashboard">
+        <p class="nav__label">Ringkasan</p>
+        <button class="is-active" type="button" data-menu="Dashboard">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Dashboard
+        </button>
+        <button type="button" data-menu="Energi">
+          <svg viewBox="0 0 24 24"><path d="M13 2.5L4.5 13.5H11L10 21.5l8.5-11H12l1-8z"/></svg>
+          Energi
+        </button>
+        <button type="button" data-menu="Sampah">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>
+          Sampah
+        </button>
+        <button type="button" data-menu="Transportasi">
+          <svg viewBox="0 0 24 24"><path d="M5 16V9l2-4h10l2 4v7M5 16h14M7 19v-3M17 19v-3M7.5 11h9"/></svg>
+          Transportasi
+        </button>
+        <p class="nav__label" style="margin-top:10px">Lainnya</p>
+        <button type="button" data-menu="Laporan">
+          <svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6V3zM9 9h6M9 13h6M9 17h4"/></svg>
+          Laporan
+        </button>
+      </nav>
+
+      <div class="side-card">
+        <p>Target penurunan emisi bulan ini</p>
+        <b>78% <small>tercapai</small></b>
+        <div class="mini-progress"><i></i></div>
+      </div>
+
+      <div class="profile">
+        <span class="avatar">NP</span>
+        <div><b>Nadia Prameswari</b><small>Tim EcoTrack</small></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="hello">Selamat pagi, Nadia 👋</p>
+          <h1>Ringkasan lingkungan sekolah</h1>
+        </div>
+        <div class="tools">
+          <div class="period" role="group" aria-label="Pilih periode">
+            <button class="is-active" type="button" data-period="6">6 bulan</button>
+            <button type="button" data-period="12">12 bulan</button>
+          </div>
+          <button class="export" type="button" id="exportBtn">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v11M8 10l4 4 4-4M5 20h14"/></svg>
+            Unduh laporan
+          </button>
+        </div>
+      </header>
+
+      <section class="kpis" aria-label="Indikator utama">
+        <article class="kpi">
+          <p class="kpi__label">Jejak karbon</p>
+          <p class="kpi__value"><span data-kpi="carbon">2,4</span><small>tCO₂e</small></p>
+          <span class="kpi__delta">↓ 24% vs semester lalu</span>
+          <span class="kpi__spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </article>
+        <article class="kpi">
+          <p class="kpi__label">Energi terpakai</p>
+          <p class="kpi__value"><span data-kpi="energy">1.280</span><small>kWh</small></p>
+          <span class="kpi__delta">↓ 12% bulan ini</span>
+          <span class="kpi__spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </article>
+        <article class="kpi">
+          <p class="kpi__label">Sampah terpilah</p>
+          <p class="kpi__value"><span data-kpi="waste">84</span><small>kg</small></p>
+          <span class="kpi__delta">↑ 9% dari target</span>
+          <span class="kpi__spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </article>
+        <article class="kpi">
+          <p class="kpi__label">Pohon setara</p>
+          <p class="kpi__value"><span data-kpi="trees">126</span><small>pohon</small></p>
+          <span class="kpi__delta kpi__delta--warn">Butuh 34 lagi</span>
+          <span class="kpi__spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </article>
+      </section>
+
+      <div class="grid">
+        <section class="card card--wide">
+          <div class="card__head">
+            <div><h2>Jejak karbon per bulan</h2><p>Satuan ton CO₂e · <span id="chartPeriodLabel">Januari – Juni 2026</span></p></div>
+            <button class="link" type="button" id="chartInfo">Rincian</button>
+          </div>
+          <div class="chart" id="chart" aria-label="Grafik jejak karbon"></div>
+          <div class="chart__foot"><span>Rata-rata <b id="chartAvg">0,47 t</b> / bulan</span><span>Target tahunan <b>5,2 t</b></span></div>
+        </section>
+
+        <section class="card">
+          <div class="card__head"><div><h2>Sumber emisi</h2><p>Kontribusi tiap aktivitas</p></div></div>
+          <div class="donut-wrap">
+            <div class="donut"><div class="donut__center"><b id="donutTotal">2,4</b><span>tCO₂e</span></div></div>
+            <div class="legend">
+              <div><i style="background:#2fbf8f"></i>Listrik <b>46%</b></div>
+              <div><i style="background:#ffc53d"></i>Transportasi <b>28%</b></div>
+              <div><i style="background:#8fb8ff"></i>Sampah <b>16%</b></div>
+              <div><i style="background:#ff8a6a"></i>Lainnya <b>10%</b></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card card--wide">
+          <div class="card__head">
+            <div><h2>Aktivitas terbaru</h2><p>Pencatatan dari tim lingkungan</p></div>
+            <button class="link" type="button" id="activityInfo">Lihat semua</button>
+          </div>
+          <div class="activity">
+            <div class="activity__row"><span class="activity__icon">⚡</span><p>Pencatatan listrik gedung B<small>Hari ini · 08.24</small></p><span class="activity__kg">−18,2 kg</span></div>
+            <div class="activity__row"><span class="activity__icon">🚲</span><p>39 siswa bersepeda ke sekolah<small>Kemarin · 16.10</small></p><span class="activity__kg">−7,4 kg</span></div>
+            <div class="activity__row"><span class="activity__icon">♻️</span><p>Pemilahan sampah kantin<small>Kemarin · 12.48</small></p><span class="activity__kg">−4,1 kg</span></div>
+            <div class="activity__row"><span class="activity__icon">🌳</span><p>Penanaman 12 bibit di taman<small>2 hari lalu</small></p><span class="activity__kg">−3,6 kg</span></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__head"><div><h2>Target bulan ini</h2><p>Progres menuju sekolah hijau</p></div></div>
+          <div class="targets">
+            <div class="target__row"><div class="target__top"><span>Pengurangan listrik</span><b>82%</b></div><div class="track"><i style="width:82%"></i></div></div>
+            <div class="target__row"><div class="target__top"><span>Sampah terpilah</span><b>68%</b></div><div class="track"><i class="sun" style="width:68%"></i></div></div>
+            <div class="target__row"><div class="target__top"><span>Transportasi hijau</span><b>54%</b></div><div class="track"><i class="blue" style="width:54%"></i></div></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const DATA = {
+      6: {
+        label: "Januari – Juni 2026",
+        months: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun"],
+        values: [0.62, 0.55, 0.48, 0.44, 0.38, 0.33],
+        carbon: 2.4
+      },
+      12: {
+        label: "Juli 2025 – Juni 2026",
+        months: ["Jul", "Agu", "Sep", "Okt", "Nov", "Des", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun"],
+        values: [0.78, 0.74, 0.69, 0.66, 0.71, 0.64, 0.62, 0.55, 0.48, 0.44, 0.38, 0.33],
+        carbon: 6.4
+      }
+    };
+
+    const chart = document.getElementById("chart");
+    const chartAvg = document.getElementById("chartAvg");
+    const chartLabel = document.getElementById("chartPeriodLabel");
+    const donutTotal = document.getElementById("donutTotal");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+    let period = 6;
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("is-show"), 2400);
+    }
+
+    function renderChart(animate = true) {
+      const set = DATA[period];
+      const max = Math.max(...set.values) * 1.12;
+      const peak = Math.max(...set.values);
+      chart.innerHTML = "";
+
+      set.values.forEach((val, i) => {
+        const wrap = document.createElement("div");
+        wrap.className = "bar-wrap";
+        const bar = document.createElement("div");
+        bar.className = "bar" + (val === peak ? " is-peak" : "");
+        bar.style.height = animate ? "0%" : (val / max * 100) + "%";
+        bar.title = `${set.months[i]} 2026: ${val.toFixed(2)} tCO₂e`;
+        bar.innerHTML = `<span class="bar__tip">${val.toFixed(2)} t</span>`;
+        bar.addEventListener("click", () => showToast(`${set.months[i]} 2026 · ${val.toFixed(2)} ton CO₂e`));
+        const label = document.createElement("span");
+        label.className = "bar-label";
+        label.textContent = set.months[i];
+        wrap.append(bar, label);
+        chart.appendChild(wrap);
+        if (animate) {
+          requestAnimationFrame(() => {
+            setTimeout(() => { bar.style.height = (val / max * 100) + "%"; }, 30 + i * 28);
+          });
+        }
+      });
+
+      const avg = set.values.reduce((a, b) => a + b, 0) / set.values.length;
+      chartAvg.textContent = avg.toFixed(2).replace(".", ",") + " t";
+      chartLabel.textContent = set.label;
+      donutTotal.textContent = set.carbon.toFixed(1).replace(".", ",");
+      document.querySelector("[data-kpi='carbon']").textContent = set.carbon.toFixed(1).replace(".", ",");
+    }
+
+    function animateCount(el, target, decimals = 0) {
+      const start = performance.now();
+      const duration = 900;
+      function frame(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const value = target * eased;
+        el.textContent = decimals
+          ? value.toFixed(decimals).replace(".", ",")
+          : new Intl.NumberFormat("id-ID").format(Math.round(value));
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    document.querySelectorAll("[data-kpi]").forEach((el) => {
+      const target = Number(el.textContent.replace(/\./g, "").replace(",", "."));
+      const decimals = el.textContent.includes(",") ? 1 : 0;
+      animateCount(el, target, decimals);
+    });
+
+    document.querySelectorAll("[data-period]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        period = Number(btn.dataset.period);
+        document.querySelectorAll("[data-period]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        renderChart(true);
+        showToast(period === 6 ? "Menampilkan data 6 bulan terakhir." : "Menampilkan data 12 bulan terakhir.");
+      });
+    });
+
+    document.querySelectorAll("[data-menu]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-menu]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        showToast(`Menu ${btn.dataset.menu} masih berupa contoh di demo ini.`);
+      });
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      showToast("Laporan contoh disiapkan — ini demo, bukan unduhan nyata.");
+    });
+    document.getElementById("chartInfo").addEventListener("click", () => {
+      showToast("Grafik dihitung dari 128 catatan energi dan transportasi.");
+    });
+    document.getElementById("activityInfo").addEventListener("click", () => {
+      showToast("Menampilkan 4 dari 24 aktivitas terbaru.");
+    });
+
+    renderChart(false);
+  </script>
+</body>
+</html>

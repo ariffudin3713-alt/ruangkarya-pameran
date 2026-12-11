@@ -1,0 +1,424 @@
+/* =========================================================
+   RuangKarya — Modul: responsive
+   ========================================================= */
+
+@media (max-width: 1120px) {
+  .hero__inner {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .hero__copy {
+    max-width: 780px;
+  }
+
+  .hero__art {
+    width: 100%;
+    max-width: 760px;
+    height: 500px;
+    margin: 10px auto 0;
+  }
+
+  .section-head {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .section-desc {
+    max-width: 640px;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .detail {
+    grid-template-columns: 1fr;
+    height: auto;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .detail__preview {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    min-height: 420px;
+  }
+
+  .frame-wrap {
+    min-height: 380px;
+  }
+
+  .detail__body {
+    overflow: visible;
+  }
+
+  .add-form__layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .add-preview {
+    position: static;
+    max-width: 360px;
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .how__grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .cta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  .footer__inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 26px;
+  }
+
+  .footer__meta {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+@media (max-width: 760px) {
+  html {
+    scroll-padding-top: 136px;
+  }
+
+  .container {
+    width: min(var(--container), calc(100% - 36px));
+  }
+
+  .nav__inner {
+    flex-wrap: wrap;
+    gap: 8px;
+    height: auto;
+    padding: 9px 0 11px;
+  }
+
+  .brand {
+    order: 1;
+  }
+
+  .nav__actions {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .nav__links {
+    order: 3;
+    display: flex;
+    width: 100%;
+    margin-left: 0;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.72);
+  }
+
+  .nav__links a {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  .hero {
+    padding-top: 34px;
+  }
+
+  .hero__title {
+    font-size: clamp(42px, 11vw, 68px);
+  }
+
+  .hero__actions .btn {
+    width: 100%;
+  }
+
+  .hero__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero__art {
+    height: 430px;
+  }
+
+  .ha-card--web {
+    left: 2%;
+    width: 78%;
+  }
+
+  .ha-card--game {
+    top: 198px;
+    width: 68%;
+  }
+
+  .ha-sticker {
+    top: -6px;
+    right: 0;
+  }
+
+  .ha-booths {
+    display: none;
+  }
+
+  .ha-vote {
+    display: none;
+  }
+
+  .toolbar {
+    padding: 9px;
+  }
+
+  .filters {
+    width: 100%;
+  }
+
+  .filter {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+
+  .toolbar__right {
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .search {
+    max-width: none;
+    width: 100%;
+  }
+
+  .sort,
+  .sort select {
+    width: 100%;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .gallery__foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .add-form__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .add-form__actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .add-form__buttons {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .add-form__buttons .btn {
+    width: 100%;
+  }
+
+  .toast-stack {
+    right: 14px;
+    left: 14px;
+    bottom: 14px;
+  }
+
+  .toast {
+    max-width: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .brand__tag {
+    display: none;
+  }
+
+  .nav__cta {
+    padding: 8px 11px;
+    font-size: 11.5px;
+  }
+
+  .hero__art {
+    height: 384px;
+  }
+
+  .ha-card--web {
+    width: 84%;
+    top: 12px;
+  }
+
+  .ha-card--game {
+    top: 184px;
+    right: -2%;
+    width: 74%;
+  }
+
+  .ha-sticker {
+    top: -8px;
+    right: -2px;
+    transform: scale(0.82);
+    transform-origin: top right;
+  }
+
+  .hero__stats {
+    gap: 8px;
+  }
+
+  .stat {
+    padding: 10px 12px;
+  }
+
+  .card__actions .btn {
+    font-size: 11px;
+  }
+
+  .modal {
+    padding: 10px;
+  }
+
+  .modal__panel {
+    border-radius: 20px;
+  }
+
+  .detail__preview {
+    padding: 12px;
+    min-height: 340px;
+  }
+
+  .preview-bar {
+    flex-wrap: wrap;
+    padding-right: 30px;
+  }
+
+  .preview-bar__label {
+    order: 1;
+  }
+
+  .preview-bar__actions {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .device-toggle {
+    order: 3;
+  }
+
+  .frame-wrap {
+    min-height: 300px;
+  }
+
+  .frame-holder[data-device="tablet"] .preview-frame,
+  .frame-holder[data-device="mobile"] .preview-frame {
+    width: 100%;
+  }
+
+  .detail__body {
+    padding: 24px 18px 22px;
+  }
+
+  .vote-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .vote-total {
+    text-align: left;
+  }
+
+  .detail-links .link-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .add-panel {
+    padding: 22px 16px;
+  }
+
+  .add-preview {
+    max-width: none;
+  }
+
+  .footer__inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand__text {
+    font-size: 18px;
+  }
+
+  .brand__mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .nav__cta {
+    padding: 8px 10px;
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .nav__cta svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .eyebrow {
+    padding: 7px 11px 7px 9px;
+    font-size: 9.5px;
+    white-space: nowrap;
+  }
+
+  .hero__title {
+    font-size: 38px;
+  }
+
+  .hero__desc {
+    font-size: 14.5px;
+  }
+
+  .hero__stats {
+    gap: 7px;
+  }
+
+  .stat {
+    padding: 9px 10px;
+  }
+
+  .filter {
+    gap: 5px;
+    padding: 9px 5px;
+    font-size: 11px;
+  }
+
+  .filter__count {
+    padding: 2px 5px;
+    font-size: 9.5px;
+  }
+
+  .card__actions .btn {
+    padding: 9px 8px;
+    font-size: 10.5px;
+  }
+}

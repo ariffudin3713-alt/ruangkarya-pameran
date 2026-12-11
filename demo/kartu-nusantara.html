@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartu Nusantara — Memory Budaya</title>
+  <link rel="stylesheet" href="base.css" />
+  <style>
+    :root {
+      --bg: #241239;
+      --bg-2: #2f1852;
+      --panel: #301a4d;
+      --lav: #b78cff;
+      --lav-soft: #d9c6ff;
+      --gold: #ffc93c;
+      --ink: #f7f0ff;
+      --muted: #a893c9;
+      --line: rgba(183, 140, 255, 0.24);
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 16px 26px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(183, 140, 255, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(255, 201, 60, 0.12) 0%, transparent 40%),
+        var(--bg);
+    }
+    .game { width: 100%; max-width: 448px; }
+
+    .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .kicker { color: var(--gold); font-size: 8px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
+    .head h1 { margin-top: 4px; font-family: var(--font-display); font-size: clamp(22px, 5.6vw, 28px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.02; }
+    .head p { margin-top: 4px; color: var(--muted); font-size: 9.5px; }
+    .restart {
+      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+      padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04); color: var(--lav-soft); font-size: 9px; font-weight: 700;
+    }
+    .restart:hover { border-color: var(--lav); color: #fff; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
+    .stat { padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255, 255, 255, 0.035); }
+    .stat span { display: block; color: var(--muted); font-size: 7px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+    .stat b { display: block; margin-top: 3px; font-family: var(--font-display); font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+    .stat b small { color: var(--muted); font-family: var(--font-body); font-size: 8px; font-weight: 600; }
+    .stat--moves b { color: var(--lav); }
+    .stat--time b { color: var(--lav-soft); }
+    .stat--record b { color: var(--gold); font-size: 12px; line-height: 1.4; }
+
+    .progress { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+    .progress__bar { flex: 1; height: 4px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, 0.09); }
+    .progress__bar i { display: block; width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--lav), var(--gold)); transition: width 0.4s var(--ease); }
+    .progress span { color: var(--muted); font-size: 8px; font-weight: 700; white-space: nowrap; }
+
+    .stage { position: relative; margin-top: 11px; border-radius: 16px; }
+    .board {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px;
+      padding: 9px; border: 1px solid var(--line); border-radius: 16px;
+      background: rgba(9, 4, 18, 0.35);
+    }
+
+    .card { position: relative; border: 0; padding: 0; background: transparent; perspective: 700px; aspect-ratio: 1 / 1.08; border-radius: 10px; }
+    .card__inner {
+      position: relative; display: block; width: 100%; height: 100%;
+      transform-style: preserve-3d; transition: transform 0.42s var(--ease);
+    }
+    .card.is-open .card__inner { transform: rotateY(180deg); }
+    .card__face {
+      position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden;
+      border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    }
+    .card__face--front {
+      border: 1px solid rgba(183, 140, 255, 0.42);
+      background:
+        radial-gradient(circle at 30% 25%, rgba(183, 140, 255, 0.35) 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 70%, rgba(255, 201, 60, 0.3) 0 2px, transparent 3px),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 9px),
+        linear-gradient(150deg, #3a2160, #221034);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover .card__face--front { border-color: var(--lav); }
+    .card:not(.is-open):hover .card__face--front { transform: translateY(-2px); }
+    .card__face--front span { color: rgba(217, 198, 255, 0.55); font-size: 17px; }
+    .card__face--back {
+      grid-template-rows: 1fr auto; gap: 2px; padding: 6px 4px 8px;
+      transform: rotateY(180deg);
+      border: 1px solid rgba(255, 201, 60, 0.55);
+      background: linear-gradient(160deg, #3b215e, #2a1445);
+    }
+    .card__emoji { font-size: clamp(22px, 6.4vw, 31px); line-height: 1; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35)); }
+    .card__name { color: var(--lav-soft); font-size: 6.8px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .card.is-matched .card__face--back {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 0 1px var(--gold), 0 0 20px rgba(255, 201, 60, 0.3);
+    }
+    .card.is-matched .card__inner { animation: pop 0.4s var(--ease); }
+    .card.is-matched { cursor: default; }
+    .card.is-wrong .card__inner { animation: shake 0.34s ease; }
+
+    .stage.is-locked .board { pointer-events: none; }
+
+    .overlay {
+      position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px 18px;
+      border: 1px solid var(--line); border-radius: 16px;
+      background: rgba(18, 8, 32, 0.88); backdrop-filter: blur(7px);
+      text-align: center; transition: opacity 0.22s ease, visibility 0.22s;
+    }
+    .overlay.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .overlay__icon { font-size: 30px; line-height: 1; }
+    .overlay__kicker { margin-top: 8px; color: var(--gold); font-size: 8px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; }
+    .overlay h2 { margin-top: 6px; font-family: var(--font-display); font-size: clamp(24px, 6vw, 32px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+    .overlay p { max-width: 310px; margin: 9px auto 0; color: var(--muted); font-size: 10.5px; line-height: 1.65; }
+    .overlay button {
+      margin-top: 16px; padding: 9px 22px; border: 1px solid transparent; border-radius: 999px;
+      background: var(--gold); color: #2a1445; font-size: 10px; font-weight: 800;
+      box-shadow: 0 8px 22px -10px rgba(255, 201, 60, 0.9); transition: transform 0.18s var(--ease);
+    }
+    .overlay button:hover { transform: translateY(-1px); }
+
+    .foot { margin-top: 10px; color: #8f7ab0; font-size: 8.5px; text-align: center; line-height: 1.6; }
+
+    @keyframes pop { 0% { scale: 1; } 45% { scale: 1.08; } 100% { scale: 1; } }
+    @keyframes shake { 0%, 100% { translate: 0; } 25% { translate: -4px; } 75% { translate: 4px; } }
+
+    @media (max-width: 380px) {
+      .card__name { font-size: 6px; }
+      .board { gap: 6px; padding: 7px; }
+      .head p { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header class="head">
+      <div>
+        <p class="kicker">Memory budaya</p>
+        <h1>Kartu Nusantara</h1>
+        <p>Cocokkan 8 pasangan budaya dengan langkah sesedikit mungkin.</p>
+      </div>
+      <button class="restart" type="button" id="restartBtn">↺ Acak</button>
+    </header>
+
+    <section class="stats" aria-label="Statistik permainan">
+      <div class="stat stat--moves"><span>Langkah</span><b id="moves">0</b></div>
+      <div class="stat stat--time"><span>Waktu</span><b id="time">0:00</b></div>
+      <div class="stat stat--record"><span>Rekor</span><b id="record">—</b></div>
+    </section>
+
+    <div class="progress">
+      <div class="progress__bar"><i id="progressFill"></i></div>
+      <span id="pairsText">0 / 8 pasangan</span>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="board" id="board" aria-label="Papan kartu memory"></div>
+
+      <div class="overlay" id="overlay">
+        <div>
+          <div class="overlay__icon" aria-hidden="true">🎭</div>
+          <p class="overlay__kicker" id="ovKicker">Siap bermain?</p>
+          <h2 id="ovTitle">Kartu Nusantara</h2>
+          <p id="ovText">Buka dua kartu, ingat gambarnya, lalu temukan pasangannya. Semua pasangan harus terbuka sebelum waktu berjalan terlalu jauh.</p>
+          <button type="button" id="ovBtn">Mulai</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="foot">Mode mudah — tanpa batas waktu, tapi langkahmu dihitung.</p>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const BEST_KEY = "kartu_nusantara_best_v1";
+      const PAIRS = [
+        { emoji: "🎭", name: "Wayang" },
+        { emoji: "🛕", name: "Candi" },
+        { emoji: "🥁", name: "Gamelan" },
+        { emoji: "🗡️", name: "Keris" },
+        { emoji: "🌺", name: "Batik" },
+        { emoji: "🐉", name: "Naga" },
+        { emoji: "🛶", name: "Phinisi" },
+        { emoji: "🌋", name: "Gunung" }
+      ];
+
+      const board = document.getElementById("board");
+      const stage = document.getElementById("stage");
+      const overlay = document.getElementById("overlay");
+      const ovKicker = document.getElementById("ovKicker");
+      const ovTitle = document.getElementById("ovTitle");
+      const ovText = document.getElementById("ovText");
+      const ovBtn = document.getElementById("ovBtn");
+      const movesEl = document.getElementById("moves");
+      const timeEl = document.getElementById("time");
+      const recordEl = document.getElementById("record");
+      const progressFill = document.getElementById("progressFill");
+      const pairsText = document.getElementById("pairsText");
+
+      let first = null;
+      let second = null;
+      let lock = false;
+      let moves = 0;
+      let matched = 0;
+      let seconds = 0;
+      let timerId = null;
+      let started = false;
+      let running = false;
+      let record = null;
+
+      try {
+        const raw = localStorage.getItem(BEST_KEY);
+        if (raw) record = JSON.parse(raw);
+      } catch (e) { /* ignore */ }
+
+      function fmtRecord() {
+        if (!record || typeof record.moves !== "number") return "—";
+        return record.moves + " · " + record.time + "s";
+      }
+      function fmtTime(s) {
+        const m = Math.floor(s / 60);
+        const rest = s % 60;
+        return m + ":" + String(rest).padStart(2, "0");
+      }
+      function updateRecord() {
+        recordEl.textContent = fmtRecord();
+        recordEl.title = record ? "Rekor: " + record.moves + " langkah dalam " + record.time + " detik" : "Belum ada rekor";
+      }
+      updateRecord();
+
+      function shuffle(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function buildDeck() {
+        const cards = [];
+        PAIRS.forEach((pair, idx) => {
+          cards.push({ key: "p" + idx, emoji: pair.emoji, name: pair.name });
+          cards.push({ key: "p" + idx, emoji: pair.emoji, name: pair.name });
+        });
+        return shuffle(cards);
+      }
+
+      function renderDeck() {
+        const deck = buildDeck();
+        board.innerHTML = deck.map((card, i) => (
+          '<button class="card" type="button" data-key="' + card.key + '" data-name="' + card.name + '" ' +
+          'aria-label="Kartu tertutup" style="animation-delay:' + (i * 18) + 'ms">' +
+            '<span class="card__inner">' +
+              '<span class="card__face card__face--front" aria-hidden="true"><span>✦</span></span>' +
+              '<span class="card__face card__face--back" aria-hidden="true">' +
+                '<span class="card__emoji">' + card.emoji + '</span>' +
+                '<span class="card__name">' + card.name + '</span>' +
+              '</span>' +
+            '</span>' +
+          '</button>'
+        )).join("");
+      }
+
+      function resetStats() {
+        first = null;
+        second = null;
+        lock = false;
+        moves = 0;
+        matched = 0;
+        seconds = 0;
+        started = false;
+        running = true;
+        clearInterval(timerId);
+        timerId = null;
+        movesEl.textContent = "0";
+        timeEl.textContent = "0:00";
+        progressFill.style.width = "0%";
+        pairsText.textContent = "0 / 8 pasangan";
+        stage.classList.remove("is-locked");
+      }
+
+      function startGame() {
+        resetStats();
+        renderDeck();
+        overlay.classList.add("is-hidden");
+        board.querySelectorAll(".card").forEach((el) => el.style.animation = "none");
+      }
+
+      function startTimer() {
+        if (started) return;
+        started = true;
+        timerId = setInterval(() => {
+          if (!running) return;
+          seconds += 1;
+          timeEl.textContent = fmtTime(seconds);
+        }, 1000);
+      }
+
+      function flip(card) {
+        if (!running || lock) return;
+        if (!card || card.classList.contains("is-open")) return;
+        card.classList.add("is-open");
+        card.setAttribute("aria-label", card.dataset.name + " (terbuka)");
+        startTimer();
+
+        if (!first) {
+          first = card;
+          return;
+        }
+
+        second = card;
+        moves += 1;
+        movesEl.textContent = String(moves);
+        lock = true;
+        stage.classList.add("is-locked");
+
+        if (first.dataset.key === second.dataset.key) {
+          const a = first;
+          const b = second;
+          window.setTimeout(() => {
+            a.classList.add("is-matched");
+            b.classList.add("is-matched");
+            a.disabled = true;
+            b.disabled = true;
+            a.setAttribute("aria-label", a.dataset.name + " (cocok)");
+            b.setAttribute("aria-label", b.dataset.name + " (cocok)");
+            matched += 1;
+            first = null;
+            second = null;
+            lock = false;
+            stage.classList.remove("is-locked");
+            progressFill.style.width = (matched / PAIRS.length) * 100 + "%";
+            pairsText.textContent = matched + " / " + PAIRS.length + " pasangan";
+            if (matched === PAIRS.length) finish();
+          }, 420);
+        } else {
+          const a = first;
+          const b = second;
+          a.classList.add("is-wrong");
+          b.classList.add("is-wrong");
+          window.setTimeout(() => {
+            a.classList.remove("is-open", "is-wrong");
+            b.classList.remove("is-open", "is-wrong");
+            a.setAttribute("aria-label", "Kartu tertutup");
+            b.setAttribute("aria-label", "Kartu tertutup");
+            first = null;
+            second = null;
+            lock = false;
+            stage.classList.remove("is-locked");
+          }, 860);
+        }
+      }
+
+      function finish() {
+        running = false;
+        clearInterval(timerId);
+        timerId = null;
+        const isRecord = !record || moves < record.moves || (moves === record.moves && seconds < record.time);
+        if (isRecord) {
+          record = { moves: moves, time: seconds };
+          try { localStorage.setItem(BEST_KEY, JSON.stringify(record)); } catch (e) { /* ignore */ }
+          updateRecord();
+        }
+        ovKicker.textContent = isRecord ? "Rekor baru!" : "Selesai";
+        ovTitle.textContent = "Semua pasangan terbuka!";
+        ovText.textContent = "Kamu menyelesaikannya dalam " + moves + " langkah dan " + fmtTime(seconds) +
+          (isRecord ? ". Rekor terbaikmu hari ini!" : ". Rekor terbaikmu: " + record.moves + " langkah.");
+        ovBtn.textContent = "Main lagi";
+        overlay.classList.remove("is-hidden");
+      }
+
+      board.addEventListener("click", (e) => {
+        const card = e.target.closest(".card");
+        if (card) flip(card);
+      });
+
+      ovBtn.addEventListener("click", startGame);
+      document.getElementById("restartBtn").addEventListener("click", startGame);
+
+      renderDeck();
+    })();
+  </script>
+</body>
+</html>

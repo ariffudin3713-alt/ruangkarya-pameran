@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batikara — Galeri Batik Interaktif</title>
+  <link rel="stylesheet" href="base.css" />
+  <style>
+    :root {
+      --bg: #f6ebe0;
+      --surface: #fff8f0;
+      --ink: #2e1520;
+      --muted: #7b6558;
+      --line: #e4d2c2;
+      --wine: #5b1f33;
+      --rust: #c2604a;
+      --gold: #d9a24b;
+      --shadow: 0 20px 40px -30px rgba(46, 21, 32, .55);
+    }
+    [data-theme="dark"] {
+      --bg: #180f12;
+      --surface: #241419;
+      --ink: #f6e9dd;
+      --muted: #b39b8d;
+      --line: #3a2329;
+      --wine: #e08066;
+      --rust: #e08066;
+      --gold: #e6b866;
+      --shadow: 0 24px 50px -28px rgba(0, 0, 0, .8);
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--ink); transition: background .3s ease, color .3s ease; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+
+    header.site { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid transparent; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); transition: border-color .2s ease; }
+    header.site.is-scrolled { border-bottom-color: var(--line); }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 68px; }
+    .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.04em; }
+    .brand__mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--wine); color: var(--bg); font-size: 14px; }
+    .brand small { display: block; margin-top: 2px; color: var(--muted); font-family: var(--font-body); font-size: 7.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .nav__links { display: flex; align-items: center; gap: 24px; }
+    .nav__links a { color: var(--muted); font-size: 11.5px; font-weight: 600; text-decoration: none; }
+    .nav__links a:hover { color: var(--ink); }
+    .nav__actions { display: flex; align-items: center; gap: 8px; }
+    .theme-btn, .about-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 10.5px; font-weight: 700; }
+    .theme-btn { width: 34px; padding: 0; font-size: 14px; }
+    .theme-btn:hover, .about-btn:hover { border-color: var(--wine); }
+    .about-btn { padding: 0 12px; }
+
+    .hero { position: relative; overflow: hidden; }
+    .hero::before { content: ""; position: absolute; top: -150px; left: -120px; width: 420px; height: 420px; border: 1px dashed var(--line); border-radius: 50%; }
+    .hero__inner { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 34px; padding: clamp(38px, 6vw, 74px) 0 clamp(34px, 5vw, 58px); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--rust); font-size: 9px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--rust); }
+    h1 { margin-top: 14px; font-family: var(--font-display); font-size: clamp(44px, 6vw, 72px); font-weight: 800; letter-spacing: -0.055em; line-height: .98; }
+    h1 em { color: var(--wine); font-style: italic; font-weight: 500; }
+    .hero p { max-width: 470px; margin-top: 18px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .hero__meta { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 26px; }
+    .hero__meta b { display: block; font-family: var(--font-display); font-size: 24px; letter-spacing: -0.04em; line-height: 1; }
+    .hero__meta span { display: block; margin-top: 3px; color: var(--muted); font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .hero__note { display: inline-flex; align-items: center; gap: 6px; margin-top: 26px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 9px; font-weight: 600; }
+    .hero__note i { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+
+    .hero-art { position: relative; height: 360px; }
+    .motif-tile { position: absolute; overflow: hidden; border: 1px solid var(--ink); border-radius: 4px; box-shadow: 8px 8px 0 color-mix(in srgb, var(--ink) 100%, transparent); }
+    .motif-tile::after { content: attr(data-label); position: absolute; left: 10px; bottom: 9px; padding: 3px 6px; background: rgba(20, 8, 12, .72); color: #fff4e7; font-size: 7px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .motif-tile--big { top: 12px; left: 18px; width: 240px; height: 290px; rotate: -4deg; z-index: 1; }
+    .motif-tile--small { right: 10px; bottom: 6px; width: 170px; height: 200px; rotate: 5deg; z-index: 2; }
+    .hero-art__label { position: absolute; top: 0; right: 0; z-index: 3; padding: 6px 9px; background: var(--gold); color: #2e1520; font-size: 7px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; rotate: 3deg; }
+
+    .gallery { padding: 12px 0 clamp(46px, 6vw, 70px); }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid var(--line); }
+    .filters { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 700; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+    .chip:hover { border-color: var(--wine); color: var(--ink); }
+    .chip.is-active { border-color: var(--wine); background: var(--wine); color: var(--bg); }
+    .count { color: var(--muted); font-size: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+    .motif-card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 transparent; transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .2s ease; animation: cardIn .4s var(--ease) backwards; }
+    .motif-card:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--wine) 50%, var(--line)); box-shadow: var(--shadow); }
+    .motif-card.is-hidden { display: none; }
+    .motif-card__art { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; border: 0; padding: 22px; background: transparent; }
+    .motif { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 3px; border: 1px solid rgba(0, 0, 0, .18); transition: scale .5s var(--ease); }
+    .motif::after { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(255, 244, 231, .28); border-radius: 50%; opacity: .6; }
+    .motif-card:hover .motif { scale: 1.035; }
+    .motif-card__overlay { position: absolute; inset: 22px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 10px; background: linear-gradient(180deg, transparent 55%, rgba(20, 8, 12, .5)); border-radius: 3px; opacity: 0; transition: opacity .25s ease; }
+    .motif-card:hover .motif-card__overlay { opacity: 1; }
+    .motif-card__overlay span { padding: 5px 8px; border-radius: 4px; background: rgba(255, 248, 240, .95); color: #2e1520; font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .motif-card__body { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 14px; border-top: 1px solid var(--line); }
+    .motif-card__body h3 { font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+    .motif-card__body p { margin-top: 2px; color: var(--muted); font-size: 9px; }
+    .arrow { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); font-size: 12px; flex-shrink: 0; transition: background .2s ease, color .2s ease, transform .2s var(--ease); }
+    .motif-card:hover .arrow { background: var(--wine); color: var(--bg); transform: rotate(-35deg); }
+    .empty { display: none; padding: 50px 20px; text-align: center; color: var(--muted); font-size: 12px; }
+
+    .patterns-note { display: flex; align-items: flex-start; gap: 12px; margin-top: 30px; padding: 16px 18px; border: 1px dashed var(--line); border-radius: 10px; }
+    .patterns-note b { font-family: var(--font-display); font-size: 14px; }
+    .patterns-note p { color: var(--muted); font-size: 10.5px; line-height: 1.65; }
+    .patterns-note span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #2e1520; font-size: 14px; flex-shrink: 0; }
+
+    /* pattern library */
+    .pattern--parang { background-color: #5b1f33; background-image: repeating-linear-gradient(135deg, rgba(246,235,224,.18) 0 2px, transparent 2px 14px), repeating-linear-gradient(135deg, transparent 0 22px, rgba(217,162,75,.56) 22px 25px, transparent 25px 46px), repeating-linear-gradient(45deg, transparent 0 30px, rgba(194,96,74,.3) 30px 32px, transparent 32px 60px); }
+    .pattern--kawung { background-color: #7a2a3a; background-image: radial-gradient(circle at 30px 30px, #d9a24b 0 10px, transparent 11px), radial-gradient(circle at 0 0, #d9a24b 0 10px, transparent 11px), radial-gradient(ellipse 34px 44px at 30px 30px, transparent 0 47%, rgba(246,235,224,.55) 48% 51%, transparent 52%); background-size: 60px 60px; }
+    .pattern--mega { background-color: #264a5c; background-image: radial-gradient(circle at 30px 42px, transparent 0 19px, rgba(255,255,255,.42) 20px 22px, transparent 23px), radial-gradient(circle at 90px 42px, transparent 0 19px, rgba(217,162,75,.6) 20px 22px, transparent 23px), linear-gradient(180deg, rgba(255,255,255,.09), transparent); background-size: 120px 64px; }
+    .pattern--truntum { background-color: #3f2b4f; background-image: radial-gradient(circle, #e8c26a 0 1.6px, transparent 2.2px), radial-gradient(circle, rgba(246,235,224,.75) 0 1px, transparent 1.6px), linear-gradient(45deg, transparent 47%, rgba(255,255,255,.1) 48% 52%, transparent 53%); background-size: 28px 28px, 14px 14px, 28px 28px; }
+    .pattern--sogan { background-color: #6b4526; background-image: radial-gradient(ellipse at 50% 50%, transparent 0 27%, rgba(246,235,224,.5) 28% 30%, transparent 31%), radial-gradient(circle at 20px 20px, rgba(217,162,75,.9) 0 2px, transparent 3px), repeating-linear-gradient(45deg, transparent 0 24px, rgba(255,255,255,.07) 24px 25px); background-size: 50px 50px, 50px 50px, 50px 50px; }
+    .pattern--lasem { background-color: #8e2f2f; background-image: radial-gradient(circle at 25% 25%, #f0c987 0 3px, transparent 4px), radial-gradient(circle at 75% 75%, #f0c987 0 3px, transparent 4px), repeating-linear-gradient(45deg, transparent 0 20px, rgba(255,255,255,.13) 20px 22px); background-size: 40px 40px; }
+
+    /* lightbox */
+    .lightbox { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; }
+    .lightbox.is-open { opacity: 1; visibility: visible; }
+    .lightbox__backdrop { position: absolute; inset: 0; background: rgba(18, 7, 12, .68); backdrop-filter: blur(5px); }
+    .lightbox__panel { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; width: min(900px, 100%); max-height: 90vh; overflow: auto; border: 1px solid var(--ink); border-radius: 14px; background: var(--surface); box-shadow: 0 40px 80px -40px #000; transform: translateY(14px); transition: transform .3s var(--ease); }
+    .lightbox.is-open .lightbox__panel { transform: none; }
+    .lightbox__art { padding: 22px; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 60%, var(--surface)); }
+    .lightbox__art .motif { aspect-ratio: 1; }
+    .lightbox__info { display: flex; flex-direction: column; padding: 26px; min-width: 0; }
+    .lightbox__close { position: absolute; top: 10px; right: 10px; z-index: 2; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); font-size: 14px; }
+    .lightbox__close:hover { border-color: var(--wine); }
+    .lightbox__eyebrow { color: var(--rust); font-size: 8.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .lightbox h2 { margin-top: 8px; font-family: var(--font-display); font-size: 32px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
+    .lightbox__origin { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .lightbox__desc { margin-top: 18px; color: var(--muted); font-size: 11.5px; line-height: 1.8; }
+    .lightbox__meaning { margin-top: 16px; padding: 13px 14px; border-left: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+    .lightbox__meaning b { display: block; color: var(--ink); font-size: 8.5px; letter-spacing: .12em; text-transform: uppercase; }
+    .lightbox__meaning p { margin-top: 4px; color: var(--muted); font-size: 10.5px; line-height: 1.65; }
+    .lightbox__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 20px; }
+    .lightbox__foot span { color: var(--muted); font-size: 9px; }
+    .next-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border: 1px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 10px; font-weight: 700; }
+    .next-btn:hover { background: var(--wine); border-color: var(--wine); }
+
+    footer.site { border-top: 1px solid var(--line); }
+    .footer__inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 22px 0; }
+    .footer__inner p { color: var(--muted); font-size: 9px; line-height: 1.7; }
+    .footer__inner span { color: var(--rust); }
+
+    @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 900px) {
+      .hero__inner { grid-template-columns: 1fr; }
+      .hero-art { height: 300px; max-width: 460px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav__links { display: none; }
+      .lightbox__panel { grid-template-columns: 1fr; }
+      .lightbox__art { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; }
+      .lightbox__art .motif { max-width: 330px; margin-inline: auto; }
+      .lightbox__info { padding: 20px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { width: calc(100% - 32px); }
+      .grid { grid-template-columns: 1fr; }
+      .hero-art { height: 270px; }
+      .motif-tile--big { width: 190px; height: 240px; }
+      .motif-tile--small { width: 135px; height: 165px; }
+      .hero__meta { gap: 18px; }
+      .toolbar { align-items: flex-start; }
+      .lightbox { padding: 10px; }
+      .lightbox h2 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site" id="siteHeader">
+    <div class="wrap nav">
+      <a class="brand" href="#atas">
+        <span class="brand__mark" aria-hidden="true">✦</span>
+        <span>batikara.<small>Arsip motif nusantara</small></span>
+      </a>
+      <nav class="nav__links" aria-label="Navigasi">
+        <a href="#galeri">Galeri</a>
+        <a href="#catatan">Tentang motif</a>
+      </nav>
+      <div class="nav__actions">
+        <button class="theme-btn" type="button" id="themeBtn" aria-label="Ganti mode terang/gelap">☾</button>
+        <button class="about-btn" type="button" id="randomBtn">Motif acak</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="atas">
+    <section class="wrap hero">
+      <div class="hero__inner">
+        <div>
+          <p class="eyebrow">Arsip motif nusantara</p>
+          <h1>Motif yang<br /><em>bercerita.</em></h1>
+          <p>Setiap garis dan titik pada batik menyimpan doa, harapan, dan cara hidup. Batikara mengumpulkan enam motif dalam format digital — lengkap dengan filosofi dan asal-usulnya.</p>
+          <div class="hero__meta">
+            <div><b>6</b><span>Motif</span></div>
+            <div><b>5</b><span>Daerah</span></div>
+            <div><b>∞</b><span>Makna</span></div>
+          </div>
+          <p class="hero__note"><i></i>Warisan budaya takbenda UNESCO sejak 2009</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-art__label">Koleksi digital · 2026</span>
+          <div class="motif-tile motif-tile--big"><div class="motif pattern--parang" data-label="Parang · Solo"></div></div>
+          <div class="motif-tile motif-tile--small"><div class="motif pattern--kawung" data-label="Kawung · Jogja"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap gallery" id="galeri">
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter motif">
+          <button class="chip is-active" type="button" data-filter="semua">Semua</button>
+          <button class="chip" type="button" data-filter="parang">Parang</button>
+          <button class="chip" type="button" data-filter="kawung">Kawung</button>
+          <button class="chip" type="button" data-filter="mega">Mega Mendung</button>
+          <button class="chip" type="button" data-filter="truntum">Truntum</button>
+          <button class="chip" type="button" data-filter="sogan">Sogan</button>
+        </div>
+        <p class="count" id="countText">6 motif ditampilkan</p>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty">Belum ada motif untuk filter ini.</p>
+
+      <div class="patterns-note" id="catatan">
+        <span aria-hidden="true">✧</span>
+        <div>
+          <b>Pola dibuat ulang dengan CSS.</b>
+          <p>Semua motif di halaman ini digambar ulang menggunakan gradien CSS, bukan gambar asli. Tujuannya agar ringan, tajam di semua layar, dan mudah dipelajari. Motif asli memiliki detail dan makna yang jauh lebih kaya.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap footer__inner">
+      <p><strong style="color:var(--ink)">batikara.</strong> · Proyek galeri budaya oleh Salsabila Ayu<br />Dibuat dengan HTML, CSS Grid, JavaScript, dan SVG.</p>
+      <p>Motif dan filosofi dikurasi dari catatan museum · <span>Demo pameran 2026</span></p>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="lightbox__backdrop" data-close-lightbox></div>
+    <div class="lightbox__panel">
+      <button class="lightbox__close" type="button" id="lbClose" aria-label="Tutup detail motif">✕</button>
+      <div class="lightbox__art"><div class="motif" id="lbPattern"></div></div>
+      <div class="lightbox__info">
+        <p class="lightbox__eyebrow">Motif batik</p>
+        <h2 id="lbTitle">Parang</h2>
+        <p class="lightbox__origin" id="lbOrigin">Solo, Jawa Tengah</p>
+        <p class="lightbox__desc" id="lbDesc"></p>
+        <div class="lightbox__meaning">
+          <b>Makna</b>
+          <p id="lbMeaning"></p>
+        </div>
+        <div class="lightbox__foot">
+          <span id="lbIndex">01 / 06</span>
+          <button class="next-btn" type="button" id="lbNext">Motif berikutnya →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MOTIFS = [
+      {
+        key: "parang", name: "Parang", origin: "Solo, Jawa Tengah", pattern: "pattern--parang",
+        desc: "Motif parang tersusun dari garis-garis diagonal yang menyerupai ombak laut. Dulu hanya boleh dikenakan oleh kalangan bangsawan, kini menjadi salah satu motif batik paling dikenal.",
+        meaning: "Kekuatan, keberanian, dan kesinambungan. Garis yang tak putus melambangkan perjuangan yang tidak berhenti."
+      },
+      {
+        key: "kawung", name: "Kawung", origin: "Yogyakarta", pattern: "pattern--kawung",
+        desc: "Kawung berbentuk empat bulatan yang tersusun mengelilingi satu titik pusat, menyerupai buah kawung atau kolang-kaling yang dibelah.",
+        meaning: "Kesucian hati dan pengendalian diri. Susunan empat arah mengingatkan pada keseimbangan hidup."
+      },
+      {
+        key: "mega", name: "Mega Mendung", origin: "Cirebon, Jawa Barat", pattern: "pattern--mega",
+        desc: "Motif awan bergelombang khas pesisir Cirebon. Warna biru dan bentuknya yang berlapis dipengaruhi oleh budaya Tionghoa yang datang melalui jalur perdagangan.",
+        meaning: "Kesabaran dan ketenangan. Awan mendung yang datang pasti akan berlalu, seperti persoalan hidup."
+      },
+      {
+        key: "truntum", name: "Truntum", origin: "Surakarta", pattern: "pattern--truntum",
+        desc: "Motif bunga kecil yang bertaburan seperti bintang di langit. Konon diciptakan oleh Kanjeng Ratu Beruk untuk melambangkan cintanya yang kembali bersemi.",
+        meaning: "Cinta yang tumbuh kembali dan kesetiaan. Bunga-bunga kecil melambangkan harapan yang tak pernah padam."
+      },
+      {
+        key: "sogan", name: "Sogan", origin: "Yogyakarta", pattern: "pattern--sogan",
+        desc: "Batik dengan warna cokelat tanah khas Yogyakarta. Pewarnaannya menggunakan kayu soga, menghasilkan nuansa hangat yang sederhana dan tahan lama.",
+        meaning: "Kesederhanaan, keteduhan, dan kedekatan dengan alam. Warna tanah mengingatkan manusia pada asal-usulnya."
+      },
+      {
+        key: "lasem", name: "Lasem", origin: "Rembang, Jawa Tengah", pattern: "pattern--lasem",
+        desc: "Batik pesisir dengan warna merah menyala yang berani. Motifnya memadukan flora, burung hong, dan pola geometris dari budaya Tionghoa dan Jawa.",
+        meaning: "Akulturasi dan keterbukaan. Lasem adalah bukti bahwa dua budaya dapat bertemu dan melahirkan keindahan."
+      }
+    ];
+
+    const grid = document.getElementById("grid");
+    const countText = document.getElementById("countText");
+    const empty = document.getElementById("empty");
+    const lightbox = document.getElementById("lightbox");
+    const lbPattern = document.getElementById("lbPattern");
+    const lbTitle = document.getElementById("lbTitle");
+    const lbOrigin = document.getElementById("lbOrigin");
+    const lbDesc = document.getElementById("lbDesc");
+    const lbMeaning = document.getElementById("lbMeaning");
+    const lbIndex = document.getElementById("lbIndex");
+    let activeFilter = "semua";
+    let current = 0;
+    let lastFocus = null;
+
+    function visibleMotifs() {
+      return activeFilter === "semua" ? MOTIFS : MOTIFS.filter((m) => m.key === activeFilter);
+    }
+
+    function renderGrid() {
+      const list = visibleMotifs();
+      grid.innerHTML = list.map((m, i) => `
+        <article class="motif-card" data-key="${m.key}" style="animation-delay:${i * 45}ms">
+          <button class="motif-card__art" type="button" data-open="${m.key}" aria-label="Buka detail motif ${m.name}">
+            <span class="motif ${m.pattern}"></span>
+            <span class="motif-card__overlay"><span>Lihat filosofi</span></span>
+          </button>
+          <div class="motif-card__body">
+            <div><h3>${m.name}</h3><p>${m.origin}</p></div>
+            <button class="arrow" type="button" data-open="${m.key}" aria-label="Detail ${m.name}">↗</button>
+          </div>
+        </article>
+      `).join("");
+      countText.textContent = `${list.length} motif ditampilkan`;
+      empty.style.display = list.length ? "none" : "block";
+      grid.style.display = list.length ? "grid" : "none";
+    }
+
+    function openLightbox(key) {
+      const all = MOTIFS;
+      const index = all.findIndex((m) => m.key === key);
+      if (index < 0) return;
+      current = index;
+      lastFocus = document.activeElement;
+      fillLightbox(all[current]);
+      lightbox.classList.add("is-open");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      document.getElementById("lbClose").focus();
+    }
+
+    function fillLightbox(m) {
+      lbPattern.className = "motif " + m.pattern;
+      lbTitle.textContent = m.name;
+      lbOrigin.textContent = m.origin;
+      lbDesc.textContent = m.desc;
+      lbMeaning.textContent = m.meaning;
+      lbIndex.textContent = `${String(current + 1).padStart(2, "0")} / ${String(MOTIFS.length).padStart(2, "0")}`;
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("is-open");
+      lightbox.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      if (lastFocus) lastFocus.focus();
+    }
+
+    function nextMotif() {
+      current = (current + 1) % MOTIFS.length;
+      fillLightbox(MOTIFS[current]);
+    }
+
+    grid.addEventListener("click", (e) => {
+      const trigger = e.target.closest("[data-open]");
+      if (trigger) openLightbox(trigger.dataset.open);
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        activeFilter = chip.dataset.filter;
+        document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("is-active", c === chip));
+        renderGrid();
+      });
+    });
+
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    document.querySelector("[data-close-lightbox]").addEventListener("click", closeLightbox);
+    document.getElementById("lbNext").addEventListener("click", nextMotif);
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowRight") nextMotif();
+    });
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      openLightbox(MOTIFS[Math.floor(Math.random() * MOTIFS.length)].key);
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      document.documentElement.dataset.theme = dark ? "light" : "dark";
+      themeBtn.textContent = dark ? "☾" : "☀";
+    });
+
+    window.addEventListener("scroll", () => {
+      document.getElementById("siteHeader").classList.toggle("is-scrolled", window.scrollY > 8);
+    }, { passive: true });
+
+    renderGrid();
+  </script>
+</body>
+</html>

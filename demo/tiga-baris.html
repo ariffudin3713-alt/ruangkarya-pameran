@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiga Baris — Tic Tac Toe vs AI</title>
+  <link rel="stylesheet" href="base.css" />
+  <style>
+    :root {
+      --bg: #090f1d;
+      --panel: #111a30;
+      --cell: #16203a;
+      --blue: #5c9dff;
+      --pink: #ff7a9c;
+      --gold: #ffd166;
+      --ink: #eef3ff;
+      --muted: #8794b8;
+      --line: rgba(92, 157, 255, 0.22);
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 16px 26px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 100% -10%, rgba(92, 157, 255, 0.26) 0%, transparent 46%),
+        radial-gradient(circle at 0% 110%, rgba(255, 122, 156, 0.16) 0%, transparent 44%),
+        var(--bg);
+    }
+    .wrap { width: 100%; max-width: 424px; }
+
+    .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .kicker { color: var(--pink); font-size: 8px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
+    .head h1 { margin-top: 3px; font-family: var(--font-display); font-size: clamp(24px, 6.2vw, 31px); font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
+    .head p.sub { margin-top: 5px; color: var(--muted); font-size: 9.5px; line-height: 1.55; }
+    .chip {
+      flex-shrink: 0; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(92, 157, 255, 0.1); color: var(--blue);
+      font-size: 7px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+    }
+
+    .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 13px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.035); }
+    .modes button { padding: 7px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; transition: background 0.18s ease, color 0.18s ease; }
+    .modes button:hover { color: var(--ink); }
+    .modes button.is-active { background: var(--blue); color: #081120; box-shadow: 0 4px 14px -6px rgba(92, 157, 255, 0.8); }
+
+    .scoreboard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
+    .score { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
+    .score span { color: var(--muted); font-size: 7.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+    .score b { font-family: var(--font-display); font-size: 16px; font-weight: 800; line-height: 1; }
+    .score--x b { color: var(--pink); }
+    .score--o b { color: var(--blue); }
+    .score--d b { color: var(--gold); }
+
+    .status {
+      display: flex; align-items: center; gap: 7px; min-height: 34px; margin-top: 9px; padding: 8px 11px;
+      border: 1px solid var(--line); border-radius: 9px; background: rgba(255, 255, 255, 0.035);
+      color: var(--ink); font-size: 10px; font-weight: 600;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--blue); box-shadow: 0 0 8px currentColor; }
+    .dot--x { background: var(--pink); }
+    .dot--o { background: var(--blue); }
+    .dot--d { background: var(--gold); }
+    .status.is-win { border-color: rgba(255, 122, 156, 0.5); background: rgba(255, 122, 156, 0.08); }
+    .status.is-lose { border-color: rgba(92, 157, 255, 0.5); background: rgba(92, 157, 255, 0.08); }
+
+    .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 9px; padding: 9px; border: 1px solid var(--line); border-radius: 16px; background: rgba(4, 8, 18, 0.45); }
+    .cell {
+      position: relative; display: grid; place-items: center; aspect-ratio: 1; border: 1px solid rgba(92, 157, 255, 0.16);
+      border-radius: 12px; background: var(--cell); color: var(--ink);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s var(--ease);
+      overflow: hidden;
+    }
+    .cell::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 120%, rgba(92, 157, 255, 0.12), transparent 65%); pointer-events: none; }
+    .cell:hover:not(:disabled) { border-color: rgba(92, 157, 255, 0.55); background: #1b2846; transform: translateY(-1px); }
+    .cell:disabled { cursor: default; }
+    .mark { font-family: var(--font-display); font-size: clamp(38px, 11vw, 52px); font-weight: 800; line-height: 1; animation: markIn 0.26s var(--ease); }
+    .cell.is-x .mark { color: var(--pink); text-shadow: 0 0 24px rgba(255, 122, 156, 0.4); }
+    .cell.is-o .mark { color: var(--blue); text-shadow: 0 0 24px rgba(92, 157, 255, 0.4); }
+    .cell.is-win { border-color: rgba(255, 209, 102, 0.75); background: rgba(255, 209, 102, 0.12); animation: winPulse 0.9s ease infinite alternate; }
+    .cell.is-win .mark { color: var(--gold); text-shadow: 0 0 26px rgba(255, 209, 102, 0.55); }
+
+    .actions { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+    .actions button { padding: 8px 15px; border-radius: 999px; font-size: 9.5px; font-weight: 800; transition: transform 0.16s var(--ease), background 0.16s ease, color 0.16s ease; }
+    .actions button:hover { transform: translateY(-1px); }
+    .reset { flex: 1; border: 1px solid transparent; background: var(--pink); color: #240a14; box-shadow: 0 8px 22px -12px rgba(255, 122, 156, 0.9); }
+    .soft { border: 1px solid var(--line); background: transparent; color: var(--muted); }
+    .soft:hover { color: var(--ink); border-color: rgba(255, 255, 255, 0.28); }
+
+    .foot { margin-top: 10px; color: #6f7ca1; font-size: 8.5px; text-align: center; line-height: 1.6; }
+    .foot b { color: var(--gold); }
+
+    @keyframes markIn { from { opacity: 0; scale: 0.5; } to { opacity: 1; scale: 1; } }
+    @keyframes winPulse { from { box-shadow: 0 0 0 rgba(255, 209, 102, 0); } to { box-shadow: 0 0 24px rgba(255, 209, 102, 0.28); } }
+
+    @media (max-width: 370px) {
+      .head p.sub { display: none; }
+      .chip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <div>
+        <p class="kicker">Game strategi</p>
+        <h1>Tiga Baris</h1>
+        <p class="sub">Kamu X, komputer O. Bariskan tiga tanda sebelum dia.</p>
+      </div>
+      <span class="chip">Minimax AI</span>
+    </header>
+
+    <div class="modes" role="group" aria-label="Tingkat kesulitan">
+      <button type="button" class="is-active" data-mode="easy" aria-pressed="true">Santai</button>
+      <button type="button" data-mode="hard" aria-pressed="false">Mustahil</button>
+    </div>
+
+    <section class="scoreboard" aria-label="Papan skor">
+      <div class="score score--x"><span>Kamu</span><b id="scoreX">0</b></div>
+      <div class="score score--d"><span>Seri</span><b id="scoreD">0</b></div>
+      <div class="score score--o"><span>AI</span><b id="scoreO">0</b></div>
+    </section>
+
+    <p class="status" id="status" aria-live="polite"><span class="dot dot--x"></span>Giliranmu — klik kotak kosong.</p>
+
+    <div class="board" id="board" role="group" aria-label="Papan tiga baris"></div>
+
+    <div class="actions">
+      <button class="reset" type="button" id="resetBtn">Ronde baru</button>
+      <button class="soft" type="button" id="scoreReset">Reset skor</button>
+    </div>
+
+    <p class="foot">Mode <b>Mustahil</b> memakai minimax penuh — hasil terbaik yang bisa kamu dapat adalah seri.</p>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const LINES = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+      ];
+
+      const boardEl = document.getElementById("board");
+      const statusEl = document.getElementById("status");
+      const scoreXEl = document.getElementById("scoreX");
+      const scoreOEl = document.getElementById("scoreO");
+      const scoreDEl = document.getElementById("scoreD");
+      const resetBtn = document.getElementById("resetBtn");
+      const scoreResetBtn = document.getElementById("scoreReset");
+      const modeButtons = Array.from(document.querySelectorAll(".modes button"));
+
+      let board = Array(9).fill("");
+      let mode = "easy";
+      let over = false;
+      let busy = false;
+      let winLine = [];
+      const scores = { X: 0, O: 0, D: 0 };
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (audioCtx) {
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return;
+        }
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        try { audioCtx = new Ctx(); } catch (e) { audioCtx = null; }
+      }
+
+      function tone(freq, dur, type, gain, delay) {
+        if (!audioCtx) return;
+        try {
+          const t = audioCtx.currentTime + (delay || 0);
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(gain || 0.035, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.03);
+        } catch (e) { /* ignore audio errors */ }
+      }
+
+      function setStatus(text, kind) {
+        statusEl.innerHTML = '<span class="dot dot--' + kind + '"></span>' + text;
+        statusEl.classList.toggle("is-win", kind === "x");
+        statusEl.classList.toggle("is-lose", kind === "o");
+      }
+
+      function winnerOf(b) {
+        for (let i = 0; i < LINES.length; i++) {
+          const line = LINES[i];
+          const a = line[0], c = line[1], d = line[2];
+          if (b[a] && b[a] === b[c] && b[a] === b[d]) {
+            return { winner: b[a], line: line };
+          }
+        }
+        return null;
+      }
+
+      function minimax(b, player, depth) {
+        const result = winnerOf(b);
+        if (result) {
+          return { score: result.winner === "O" ? 10 - depth : depth - 10 };
+        }
+        if (b.every(Boolean)) return { score: 0 };
+
+        let best = null;
+        for (let i = 0; i < 9; i++) {
+          if (b[i]) continue;
+          const next = b.slice();
+          next[i] = player;
+          const res = minimax(next, player === "O" ? "X" : "O", depth + 1);
+          const candidate = { score: res.score, index: i };
+          if (!best) best = candidate;
+          else if (player === "O" ? candidate.score > best.score : candidate.score < best.score) best = candidate;
+        }
+        return best;
+      }
+
+      function chooseAiMove() {
+        const empty = [];
+        board.forEach((v, i) => { if (!v) empty.push(i); });
+        if (!empty.length) return -1;
+
+        if (mode === "easy" && Math.random() < 0.42) {
+          return empty[Math.floor(Math.random() * empty.length)];
+        }
+
+        let bestScore = -Infinity;
+        const choices = [];
+        empty.forEach((i) => {
+          const next = board.slice();
+          next[i] = "O";
+          const res = minimax(next, "X", 1);
+          const score = res.score;
+          if (score > bestScore) {
+            bestScore = score;
+            choices.length = 0;
+            choices.push(i);
+          } else if (score === bestScore) {
+            choices.push(i);
+          }
+        });
+        return choices[Math.floor(Math.random() * choices.length)];
+      }
+
+      function render() {
+        const cells = boardEl.children;
+        for (let i = 0; i < 9; i++) {
+          const cell = cells[i];
+          const value = board[i];
+          cell.classList.toggle("is-x", value === "X");
+          cell.classList.toggle("is-o", value === "O");
+          cell.classList.toggle("is-win", winLine.indexOf(i) !== -1);
+          cell.disabled = Boolean(value) || over || busy;
+          cell.setAttribute("aria-label", "Kotak " + (i + 1) + ": " + (value || "kosong"));
+          if (cell.dataset.mark !== value) {
+            cell.dataset.mark = value;
+            cell.innerHTML = value ? '<span class="mark">' + value + "</span>" : "";
+          }
+        }
+        scoreXEl.textContent = String(scores.X);
+        scoreOEl.textContent = String(scores.O);
+        scoreDEl.textContent = String(scores.D);
+      }
+
+      function endRound(result) {
+        over = true;
+        busy = false;
+        if (result.winner === "X") {
+          scores.X += 1;
+          winLine = result.line.slice();
+          setStatus("Kamu menang! Garis tiga berhasil dibentuk. 🎉", "x");
+          tone(523, 0.16, "triangle", 0.045, 0);
+          tone(659, 0.16, "triangle", 0.045, 0.1);
+          tone(784, 0.24, "triangle", 0.05, 0.2);
+        } else if (result.winner === "O") {
+          scores.O += 1;
+          winLine = result.line.slice();
+          setStatus("AI menang ronde ini. Coba lagi, kamu bisa!", "o");
+          tone(330, 0.18, "sine", 0.04, 0);
+          tone(247, 0.26, "sine", 0.04, 0.12);
+        } else {
+          scores.D += 1;
+          winLine = [];
+          setStatus("Seri — papan penuh. Permainan seimbang!", "d");
+          tone(392, 0.14, "sine", 0.035, 0);
+          tone(392, 0.16, "sine", 0.03, 0.14);
+        }
+        render();
+      }
+
+      function play(index, mark) {
+        if (over || index < 0 || board[index]) return true;
+        board[index] = mark;
+        render();
+        tone(mark === "X" ? 540 : 330, 0.09, "square", 0.02, 0);
+        const result = winnerOf(board);
+        if (result) {
+          endRound(result);
+          return true;
+        }
+        if (board.every(Boolean)) {
+          endRound({ winner: null, line: [] });
+          return true;
+        }
+        return false;
+      }
+
+      function aiTurn() {
+        if (over) return;
+        const move = chooseAiMove();
+        const finished = play(move, "O");
+        if (!finished) {
+          busy = false;
+          setStatus("Giliranmu — klik kotak kosong.", "x");
+          render();
+        }
+      }
+
+      function handleCellClick(i) {
+        if (over || busy || board[i]) return;
+        ensureAudio();
+        const finished = play(i, "X");
+        if (finished) return;
+        busy = true;
+        setStatus("AI sedang berpikir…", "o");
+        render();
+        window.setTimeout(aiTurn, 380);
+      }
+
+      for (let i = 0; i < 9; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cell";
+        btn.dataset.i = String(i);
+        btn.addEventListener("click", () => handleCellClick(i));
+        boardEl.appendChild(btn);
+      }
+
+      function resetRound() {
+        board = Array(9).fill("");
+        over = false;
+        busy = false;
+        winLine = [];
+        setStatus("Giliranmu — klik kotak kosong.", "x");
+        render();
+      }
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          mode = btn.dataset.mode;
+          modeButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+          resetRound();
+        });
+      });
+
+      resetBtn.addEventListener("click", resetRound);
+      scoreResetBtn.addEventListener("click", () => {
+        scores.X = 0;
+        scores.O = 0;
+        scores.D = 0;
+        resetRound();
+      });
+
+      resetRound();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RuangKarya — Pameran Karya Siswa 2026</title>
+  <meta name="description" content="Open House 2026: jelajahi sekolah lewat karya web dan game buatan siswa. Coba langsung di browser, mainkan game, dan beri apresiasi untuk karya favoritmu." />
+  <meta name="theme-color" content="#F7F8FC" />
+  <meta name="color-scheme" content="light" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233B5BFF'/%3E%3Cpath d='M16 6l2.6 7.4L26 16l-7.4 2.6L16 26l-2.6-7.4L6 16l7.4-2.6z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#galeri">Lewati ke galeri karya</a>
+
+  <div class="page-grain" aria-hidden="true"></div>
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a class="brand" href="#beranda" aria-label="RuangKarya, kembali ke atas">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none"><path d="M16 4l3 8.4L27.5 16 19 19l-3 9-3-9-8.5-3L13 12.4 16 4z" fill="currentColor"/></svg>
+        </span>
+        <span class="brand__text">Ruang<span>Karya</span></span>
+        <span class="brand__tag">’26</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Navigasi utama">
+        <a href="#galeri">Galeri</a>
+        <a href="#panduan">Panduan</a>
+        <a href="#tentang">Tentang</a>
+      </nav>
+
+      <div class="nav__actions">
+        <button class="btn btn--sm btn--primary nav__cta" type="button" data-open-add>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Karya
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="beranda">
+      <div class="hero__bg" aria-hidden="true">
+        <span class="hero__blob hero__blob--mint"></span>
+        <span class="hero__blob hero__blob--sun"></span>
+        <span class="hero__ring"></span>
+      </div>
+
+      <div class="container hero__inner">
+        <div class="hero__copy">
+          <p class="eyebrow hero__eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            Open House 2026 <span class="eyebrow__sep">·</span> Pameran Karya Siswa
+          </p>
+
+          <h1 class="hero__title">
+            Sekolah yang<br />
+            <span class="marker">karyanya bicara.</span>
+          </h1>
+
+          <p class="hero__desc">
+            Untuk calon siswa, orang tua, dan guru: jelajahi <strong>karya web</strong> dan
+            <strong>game</strong> buatan siswa, coba langsung di browser, dan rasakan budaya belajar
+            yang kreatif, kolaboratif, dan menyenangkan.
+          </p>
+
+          <div class="hero__actions">
+            <button class="btn btn--primary btn--lg" type="button" data-quick-filter="all">
+              <span class="btn__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+              </span>
+              Jelajahi Booth
+              <svg class="btn__arrow" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <button class="btn btn--ghost btn--lg" type="button" data-open-add>
+              <span class="btn__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+              Tampilkan Karyamu
+            </button>
+          </div>
+
+          <p class="hero__note">
+            Baru pertama kali? <a class="linklike" href="#panduan">Lihat panduan singkatnya</a> — tiga langkah, langsung seru.
+          </p>
+
+          <dl class="hero__stats" aria-label="Statistik pameran">
+            <div class="stat">
+              <dd id="statWorks">–</dd>
+              <dt>Booth Karya</dt>
+            </div>
+            <div class="stat">
+              <dd id="statWeb">–</dd>
+              <dt>Web App</dt>
+            </div>
+            <div class="stat">
+              <dd id="statGame">–</dd>
+              <dt>Game</dt>
+            </div>
+            <div class="stat stat--accent">
+              <dd id="statLikes">–</dd>
+              <dt>Apresiasi</dt>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero__art" aria-hidden="true" id="heroArt">
+          <div class="ha-card ha-card--web" data-depth="14">
+            <div class="ha-browser">
+              <div class="ha-browser__bar"><i></i><i></i><i></i><span>ecotrack.school</span></div>
+              <div class="ha-browser__body">
+                <div class="ha-browser__top">
+                  <span class="ha-logo">🌱</span>
+                  <span class="ha-line"></span><span class="ha-line"></span>
+                  <span class="ha-pill"></span>
+                </div>
+                <div class="ha-browser__hero">
+                  <span class="ha-kicker">DASHBOARD SEKOLAH</span>
+                  <strong>Jejak karbon<br />turun 24%.</strong>
+                  <span class="ha-cta"></span>
+                </div>
+                <div class="ha-chart">
+                  <span style="--h:34%"></span><span style="--h:52%"></span><span style="--h:41%"></span><span style="--h:68%"></span><span style="--h:58%"></span><span style="--h:84%"></span><span style="--h:76%"></span>
+                </div>
+              </div>
+            </div>
+            <span class="ha-tag ha-tag--web">WEB</span>
+            <span class="ha-live"><span aria-hidden="true"></span>Live demo</span>
+          </div>
+
+          <div class="ha-card ha-card--game" data-depth="26">
+            <div class="ha-game">
+              <div class="ha-game__hud"><span>SCORE <b>0480</b></span><span>♥ ♥ ♥</span></div>
+              <div class="ha-game__field">
+                <i class="ha-dot d1"></i><i class="ha-dot d2"></i><i class="ha-dot d3"></i><i class="ha-dot d4"></i>
+                <span class="ha-snake__body b1"></span><span class="ha-snake__body b2"></span><span class="ha-snake__body b3"></span><span class="ha-snake__head">🐍</span>
+                <span class="ha-game__grid"></span>
+              </div>
+              <div class="ha-game__foot"><span>NEON SNAKE</span><span class="ha-game__play">▶ PLAY</span></div>
+            </div>
+            <span class="ha-tag ha-tag--game">GAME</span>
+          </div>
+
+          <div class="ha-sticker" data-depth="34">
+            <svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
+              <defs><path id="circlePath" d="M40,40 m-28,0 a28,28 0 1,1 56,0 a28,28 0 1,1 -56,0"/></defs>
+              <circle cx="40" cy="40" r="38" fill="#FFFFFF" stroke="#C9D5FF" stroke-width="1.5"/>
+              <text fill="#1D2B6B" font-family="Plus Jakarta Sans, sans-serif" font-size="8.4" font-weight="800" letter-spacing="1.4">
+                <textPath href="#circlePath">100% KARYA SISWA · OPEN HOUSE 2026 ·</textPath>
+              </text>
+              <path d="M40 27l3.6 9.8L53 40l-9.4 3.2L40 53l-3.6-9.8L27 40l9.4-3.2L40 27z" fill="#3B5BFF"/>
+            </svg>
+          </div>
+
+          <div class="ha-vote" data-depth="20">
+            <span class="ha-vote__heart">♥</span>
+            <span><b>1.461</b><small>apresiasi pengunjung</small></span>
+          </div>
+
+          <div class="ha-booths" data-depth="12">
+            <p class="ha-booths__label"><span class="ha-booths__live" aria-hidden="true"></span>Booth paling ramai</p>
+            <ul>
+              <li><span class="ha-booths__emoji">🌱</span><span class="ha-booths__text"><b>EcoTrack</b><small>Web · Green Tech</small></span><span class="ha-booths__arrow" aria-hidden="true">↗</span></li>
+              <li><span class="ha-booths__emoji">🐍</span><span class="ha-booths__text"><b>Neon Snake</b><small>Game · Retro</small></span><span class="ha-booths__arrow" aria-hidden="true">↗</span></li>
+              <li><span class="ha-booths__emoji">🌺</span><span class="ha-booths__text"><b>Batikara</b><small>Web · Budaya</small></span><span class="ha-booths__arrow" aria-hidden="true">↗</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Open House 2026</span><i>✦</i><span>HTML &amp; CSS</span><i>✦</i><span>React</span><i>✦</i><span>Phaser</span><i>✦</i><span>Unity WebGL</span><i>✦</i><span>Scratch</span><i>✦</i><span>Canvas API</span><i>✦</i><span>Figma</span><i>✦</i><span>Godot</span><i>✦</i><span>Tailwind CSS</span><i>✦</i><span>JavaScript</span><i>✦</i>
+        <span>Open House 2026</span><i>✦</i><span>HTML &amp; CSS</span><i>✦</i><span>React</span><i>✦</i><span>Phaser</span><i>✦</i><span>Unity WebGL</span><i>✦</i><span>Scratch</span><i>✦</i><span>Canvas API</span><i>✦</i><span>Figma</span><i>✦</i><span>Godot</span><i>✦</i><span>Tailwind CSS</span><i>✦</i><span>JavaScript</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- ============ GALLERY ============ -->
+    <section class="gallery" id="galeri">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-kicker"><span>01</span> Galeri Booth</p>
+            <h2>Pilih booth, coba karyanya,<br />lalu <em>beri apresiasi.</em></h2>
+          </div>
+          <p class="section-desc">
+            Dari web app yang rapi sampai game mini yang bikin nagih — semuanya buatan siswa.
+            Klik <strong>Mainkan</strong> untuk mencoba langsung, tanpa install apa pun.
+          </p>
+        </div>
+
+        <div class="toolbar reveal">
+          <div class="filters" role="group" aria-label="Filter kategori karya">
+            <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">
+              Semua <span class="filter__count" data-count="all">0</span>
+            </button>
+            <button class="filter" type="button" data-filter="web" aria-pressed="false">
+              <span class="filter__dot filter__dot--web" aria-hidden="true"></span>
+              Web <span class="filter__count" data-count="web">0</span>
+            </button>
+            <button class="filter" type="button" data-filter="game" aria-pressed="false">
+              <span class="filter__dot filter__dot--game" aria-hidden="true"></span>
+              Game <span class="filter__count" data-count="game">0</span>
+            </button>
+          </div>
+
+          <div class="toolbar__right">
+            <label class="search" for="searchInput">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+              <input id="searchInput" type="search" placeholder="Cari judul, siswa, atau teknologi…" autocomplete="off" />
+              <kbd aria-hidden="true">/</kbd>
+            </label>
+
+            <label class="sort">
+              <span class="sort__label">Urutkan</span>
+              <select id="sortSelect" aria-label="Urutkan karya">
+                <option value="newest">Terbaru</option>
+                <option value="popular">Terpopuler</option>
+                <option value="az">Judul A–Z</option>
+              </select>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </label>
+          </div>
+        </div>
+
+        <div class="results-bar reveal">
+          <p id="resultInfo" aria-live="polite">Menampilkan seluruh karya</p>
+          <button class="linklike results-bar__clear" type="button" id="clearFilter" hidden>Hapus semua filter</button>
+        </div>
+
+        <div class="grid" id="workGrid" aria-live="polite"></div>
+
+        <div class="empty" id="emptyState" hidden>
+          <div class="empty__art" aria-hidden="true">🔍</div>
+          <h3>Belum ada karya yang cocok</h3>
+          <p>Coba kata kunci lain, ganti kategori, atau tambahkan karyamu sendiri ke pameran ini.</p>
+          <div class="empty__actions">
+            <button class="btn btn--primary" type="button" id="emptyReset">Atur ulang filter</button>
+            <button class="btn btn--ghost" type="button" data-open-add>Tambah Karya</button>
+          </div>
+        </div>
+
+        <div class="gallery__foot reveal">
+          <p><span class="pulse-dot" aria-hidden="true"></span> Data demo tersimpan di browser ini — tambahkan karyamu dan lihat langsung muncul di galeri.</p>
+          <button class="btn btn--ghost btn--sm" type="button" data-open-add>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Tambah karya baru
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="how" id="panduan">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <div>
+            <p class="section-kicker"><span>02</span> Panduan Singkat</p>
+            <h2>Tiga langkah,<br /><em>langsung seru.</em></h2>
+          </div>
+        </div>
+
+        <div class="how__grid">
+          <article class="step reveal" style="--d:0ms">
+            <span class="step__num">01</span>
+            <span class="step__icon step__icon--blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+            </span>
+            <h3>Jelajahi karya</h3>
+            <p>Filter kategori Web atau Game, lalu cari berdasarkan judul, nama siswa, kelas, atau teknologi yang dipakai.</p>
+          </article>
+
+          <article class="step reveal" style="--d:90ms">
+            <span class="step__num">02</span>
+            <span class="step__icon step__icon--coral" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+            </span>
+            <h3>Mainkan langsung</h3>
+            <p>Buka detail karya, lalu nikmati live preview di dalam modal. Game bisa dimainkan dengan keyboard maupun sentuhan.</p>
+          </article>
+
+          <article class="step reveal" style="--d:180ms">
+            <span class="step__num">03</span>
+            <span class="step__icon step__icon--sun" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7.6a4.5 4.5 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg>
+            </span>
+            <h3>Beri apresiasi</h3>
+            <p>Tekan tombol hati pada karya favoritmu. Suaramu tersimpan di browser dan ikut menentukan urutan terpopuler.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT / CTA ============ -->
+    <section class="about" id="tentang">
+      <div class="container">
+        <div class="cta reveal">
+          <div class="cta__deco" aria-hidden="true">
+            <span class="cta__star">✦</span>
+            <span class="cta__star cta__star--sm">✦</span>
+            <span class="cta__circle"></span>
+          </div>
+          <div class="cta__copy">
+            <p class="section-kicker section-kicker--light"><span>03</span> Terbuka untuk semua siswa</p>
+            <h2>Punyamu belum<br />tampil di sini?</h2>
+            <p>Tampilkan karya web atau game-mu, lengkap dengan demo dan teknologi yang dipakai. Calon siswa akan melihatnya saat open house — langsung muncul di galeri tanpa perlu akun.</p>
+          </div>
+          <div class="cta__actions">
+            <button class="btn btn--paper btn--lg" type="button" data-open-add>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Tambah Karyaku
+            </button>
+            <p class="cta__note">Tersimpan otomatis di localStorage browser ini.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SPIRIT ============ -->
+    <section class="spirit">
+      <div class="container spirit__inner reveal">
+        <p class="spirit__quote">
+          “Pameran ini bukan soal siapa yang paling hebat,<br />
+          tapi soal <em>keberanian menunjukkan karya.</em>”
+        </p>
+        <p class="spirit__by">— RuangKarya, pameran digital siswa 2026</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a class="brand brand--footer" href="#beranda">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="20" height="20" fill="none"><path d="M16 4l3 8.4L27.5 16 19 19l-3 9-3-9-8.5-3L13 12.4 16 4z" fill="currentColor"/></svg>
+          </span>
+          <span class="brand__text">Ruang<span>Karya</span></span>
+        </a>
+        <p>Pameran karya siswa kategori Web &amp; Game.<br />Ruang bagi siswa untuk menunjukkan keberanian berkarya — dan bagi calon siswa untuk melihat sekolah dari sisi yang paling hidup.</p>
+      </div>
+
+      <nav class="footer__links" aria-label="Tautan footer">
+        <a href="#galeri">Galeri Karya</a>
+        <a href="#panduan">Panduan</a>
+        <a href="#tentang">Tentang</a>
+        <button type="button" data-open-add>Tambah Karya</button>
+      </nav>
+
+      <div class="footer__meta">
+        <p>© 2026 RuangKarya · Edisi Pameran Sekolah</p>
+        <button class="footer__reset" type="button" id="resetData">Reset data demo</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ DETAIL MODAL ============ -->
+  <div class="modal" id="detailModal" aria-hidden="true">
+    <div class="modal__backdrop" data-close="detail"></div>
+    <div class="modal__panel detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle" tabindex="-1">
+      <button class="icon-btn modal__close" type="button" data-close="detail" aria-label="Tutup detail karya">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+
+      <div class="detail">
+        <div class="detail__preview">
+          <div class="preview-bar">
+            <span class="preview-bar__label"><span class="live-dot" aria-hidden="true"></span> Live preview</span>
+
+            <div class="device-toggle" role="group" aria-label="Ukuran pratinjau">
+              <button class="device-btn is-active" type="button" data-device="desktop" title="Tampilan desktop" aria-label="Tampilan desktop">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              </button>
+              <button class="device-btn" type="button" data-device="tablet" title="Tampilan tablet" aria-label="Tampilan tablet">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
+              </button>
+              <button class="device-btn" type="button" data-device="mobile" title="Tampilan ponsel" aria-label="Tampilan ponsel">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
+              </button>
+            </div>
+
+            <div class="preview-bar__actions">
+              <button class="icon-btn icon-btn--sm" type="button" id="previewReload" title="Muat ulang pratinjau" aria-label="Muat ulang pratinjau">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg>
+              </button>
+              <a class="icon-btn icon-btn--sm" id="previewOpen" href="#" target="_blank" rel="noopener noreferrer" title="Buka di tab baru" aria-label="Buka demo di tab baru">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="frame-wrap" id="frameWrap">
+            <div class="frame-holder" id="frameHolder"></div>
+          </div>
+
+          <p class="preview-hint" id="previewHint">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <span>Pratinjau berjalan di dalam iframe. Jika kosong, buka demo di tab baru.</span>
+          </p>
+        </div>
+
+        <div class="detail__body" id="detailBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ADD MODAL ============ -->
+  <div class="modal" id="addModal" aria-hidden="true">
+    <div class="modal__backdrop" data-close="add"></div>
+    <div class="modal__panel add-panel" role="dialog" aria-modal="true" aria-labelledby="addTitle" tabindex="-1">
+      <button class="icon-btn modal__close" type="button" data-close="add" aria-label="Tutup formulir">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+
+      <div class="add-head">
+        <p class="section-kicker"><span>+</span> Karya Baru</p>
+        <h2 id="addTitle">Tampilkan karyamu di pameran</h2>
+        <p>Isi data singkat di bawah. Karya akan langsung muncul di galeri dan tersimpan di browser ini.</p>
+      </div>
+
+      <form class="add-form" id="addForm" novalidate>
+        <div class="add-form__layout">
+          <aside class="add-preview">
+            <p class="add-preview__label">Pratinjau kartu</p>
+            <div id="addPreview" class="add-preview__card"></div>
+            <div class="add-preview__palette">
+              <span>Warna aksen</span>
+              <div class="swatches" role="radiogroup" aria-label="Warna aksen kartu">
+                <label class="swatch swatch--sunset"><input type="radio" name="accent" value="sunset" checked /><span></span></label>
+                <label class="swatch swatch--forest"><input type="radio" name="accent" value="forest" /><span></span></label>
+                <label class="swatch swatch--ocean"><input type="radio" name="accent" value="ocean" /><span></span></label>
+                <label class="swatch swatch--grape"><input type="radio" name="accent" value="grape" /><span></span></label>
+                <label class="swatch swatch--spooky"><input type="radio" name="accent" value="spooky" /><span></span></label>
+              </div>
+            </div>
+            <p class="add-preview__tip">Karya tanpa tautan demo tetap bisa tampil dengan poster otomatis.</p>
+          </aside>
+
+          <div class="add-form__fields">
+            <div class="field field--full">
+              <label for="fTitle">Judul karya <span class="req">*</span></label>
+              <input id="fTitle" name="title" type="text" maxlength="80" placeholder="Contoh: CuacaKu — Prakiraan Cuaca Sederhana" autocomplete="off" />
+              <p class="field-error" data-error-for="title"></p>
+            </div>
+
+            <div class="field">
+              <label for="fCreator">Nama siswa / tim <span class="req">*</span></label>
+              <input id="fCreator" name="creator" type="text" maxlength="60" placeholder="Contoh: Alya Rahma &amp; Tim" autocomplete="off" />
+              <p class="field-error" data-error-for="creator"></p>
+            </div>
+
+            <div class="field">
+              <label for="fClass">Kelas <span class="req">*</span></label>
+              <input id="fClass" name="className" type="text" maxlength="24" placeholder="Contoh: XI RPL 2" autocomplete="off" />
+              <p class="field-error" data-error-for="className"></p>
+            </div>
+
+            <fieldset class="field field--full">
+              <legend>Kategori <span class="req">*</span></legend>
+              <div class="segmented">
+                <label class="segmented__option">
+                  <input type="radio" name="category" value="web" checked />
+                  <span>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="14" rx="2.5"/><path d="M2.5 8.5h19M8 21h8M12 18v3"/></svg>
+                    Web
+                  </span>
+                </label>
+                <label class="segmented__option">
+                  <input type="radio" name="category" value="game" />
+                  <span>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h4M8 7v4M15.5 9.5h.01M18 12h.01"/><path d="M17.3 5.5c2.6.5 3.7 2.6 4.2 6.2.4 3.2.5 4.8-.4 5.9-.9 1.1-2.2 1.3-3.4.6-1.1-.6-1.6-1.7-2.4-2.2-.7-.4-1.4-.4-2.1 0-.8.5-1.3 1.6-2.4 2.2-1.2.7-2.5.5-3.4-.6-.9-1.1-.8-2.7-.4-5.9.5-3.6 1.6-5.7 4.2-6.2 1.2-.2 2.4-.1 3.2.2.8.3 2.1.3 2.9 0 .8-.3 2-.4 3.2-.2z"/></svg>
+                    Game
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field field--full">
+              <label for="fDesc">Deskripsi proyek <span class="req">*</span></label>
+              <textarea id="fDesc" name="description" rows="3" maxlength="400" placeholder="Ceritakan ide, tujuan, dan hal menarik dari karyamu…"></textarea>
+              <div class="field__meta">
+                <p class="field-error" data-error-for="description"></p>
+                <span class="counter"><span id="descCount">0</span>/400</span>
+              </div>
+            </div>
+
+            <div class="field field--full">
+              <label for="fTech">Teknologi / tools</label>
+              <input id="fTech" name="tech" type="text" placeholder="HTML, CSS, JavaScript, Figma" autocomplete="off" />
+              <p class="field-hint">Pisahkan dengan koma. Maksimal 6 teknologi.</p>
+            </div>
+
+            <div class="field field--full">
+              <label for="fHow">Cara memainkan / menggunakan</label>
+              <textarea id="fHow" name="howTo" rows="2" maxlength="300" placeholder="Contoh: Gunakan panah untuk bergerak, kumpulkan koin sebanyak mungkin."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="fDemo">Tautan demo <span class="opt">(opsional)</span></label>
+              <input id="fDemo" name="demo" type="url" placeholder="https://demo-karyamu.com" autocomplete="off" />
+              <p class="field-error" data-error-for="demo"></p>
+            </div>
+
+            <div class="field">
+              <label for="fRepo">Tautan repo <span class="opt">(opsional)</span></label>
+              <input id="fRepo" name="repo" type="url" placeholder="https://github.com/username/karya" autocomplete="off" />
+              <p class="field-error" data-error-for="repo"></p>
+            </div>
+
+            <div class="add-form__actions field--full">
+              <p class="add-form__note">* wajib diisi · data hanya tersimpan di perangkatmu</p>
+              <div class="add-form__buttons">
+                <button class="btn btn--ghost" type="button" data-close="add">Batal</button>
+                <button class="btn btn--primary" type="submit">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  Tambahkan ke Pameran
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>

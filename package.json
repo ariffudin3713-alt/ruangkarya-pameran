@@ -1,0 +1,11 @@
+{
+  "name": "ruangkarya-pameran",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pameran karya siswa kategori Web & Game — statis, tanpa build step.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  }
+}

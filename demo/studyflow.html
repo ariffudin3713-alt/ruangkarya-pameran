@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow — Planner Tugas Sekolah</title>
+  <link rel="stylesheet" href="base.css" />
+  <style>
+    :root {
+      --bg: #f4f2fb;
+      --surface: #ffffff;
+      --soft: #f7f5fd;
+      --ink: #201c3d;
+      --muted: #78738f;
+      --line: #e5e1f3;
+      --violet: #6c5ce7;
+      --violet-soft: #edeaff;
+      --mint: #2fbf8f;
+      --sun: #ffc53d;
+      --coral: #ff6b5a;
+    }
+    body { background: var(--bg); color: var(--ink); }
+    .shell { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 100vh; }
+
+    .sidebar {
+      position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 18px; padding: 22px 16px;
+      border-right: 1px solid var(--line); background: var(--surface);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; padding: 0 6px; text-decoration: none; }
+    .brand__mark { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--violet); color: #fff; font-size: 16px; }
+    .brand__mark::after { content: ""; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--sun); border: 1.5px solid #fff; }
+    .brand b { display: block; font-family: var(--font-display); font-size: 17px; letter-spacing: -0.04em; line-height: 1.1; }
+    .brand small { display: block; color: var(--muted); font-size: 8.5px; letter-spacing: .05em; }
+    .nav { display: flex; flex-direction: column; gap: 3px; }
+    .nav__label { padding: 0 9px 6px; color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .nav button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 600; text-align: left; }
+    .nav button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .nav button:hover { background: var(--soft); color: var(--ink); }
+    .nav button.is-active { background: var(--violet-soft); color: var(--violet); font-weight: 700; }
+    .focus-card { margin-top: auto; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(150deg, var(--violet-soft), #fff); }
+    .focus-card b { display: flex; align-items: center; gap: 5px; font-size: 10px; letter-spacing: .02em; }
+    .focus-card p { margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .focus-card__bar { height: 5px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: #ddd7f7; }
+    .focus-card__bar i { display: block; width: 62%; height: 100%; border-radius: inherit; background: var(--violet); }
+    .profile { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+    .avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ffd7ce; color: #8f3526; font-size: 9px; font-weight: 800; flex-shrink: 0; }
+    .profile b { display: block; font-size: 10.5px; line-height: 1.3; }
+    .profile small { display: block; color: var(--muted); font-size: 8.5px; }
+
+    .main { min-width: 0; padding: 24px clamp(16px, 3vw, 32px) 32px; }
+    .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .topbar .date { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 9.5px; font-weight: 600; }
+    .topbar h1 { margin-top: 4px; font-family: var(--font-display); font-size: clamp(22px, 2.8vw, 30px); letter-spacing: -0.04em; line-height: 1.1; }
+    .topbar h1 span { display: inline-block; animation: wave 2.4s ease-in-out infinite; transform-origin: 70% 70%; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); }
+    .icon-btn:hover { color: var(--violet); border-color: var(--violet); }
+    .avatar--top { width: 33px; height: 33px; }
+
+    .overview { display: grid; grid-template-columns: 1.4fr .8fr .8fr; gap: 12px; margin-top: 18px; }
+    .overview__card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 15px; min-width: 0; }
+    .progress { display: flex; align-items: center; gap: 16px; }
+    .ring { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
+    .ring svg { width: 76px; height: 76px; transform: rotate(-90deg); }
+    .ring circle { fill: none; stroke-width: 7; }
+    .ring .track { stroke: #eeeaf9; }
+    .ring .value { stroke: var(--violet); stroke-linecap: round; stroke-dasharray: 176; stroke-dashoffset: 176; transition: stroke-dashoffset .7s var(--ease); }
+    .ring__label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .ring__label b { font-family: var(--font-display); font-size: 18px; letter-spacing: -0.04em; line-height: 1; }
+    .ring__label span { color: var(--muted); font-size: 7px; }
+    .progress h2 { font-family: var(--font-display); font-size: 14.5px; letter-spacing: -0.02em; }
+    .progress p { margin-top: 3px; color: var(--muted); font-size: 9.5px; line-height: 1.5; }
+    .progress p b { color: var(--ink); }
+    .overview__stat { display: flex; flex-direction: column; justify-content: center; }
+    .overview__stat span { color: var(--muted); font-size: 8.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .overview__stat b { display: flex; align-items: baseline; gap: 4px; margin-top: 4px; font-family: var(--font-display); font-size: 23px; letter-spacing: -0.04em; line-height: 1; }
+    .overview__stat b small { color: var(--muted); font-family: var(--font-body); font-size: 8px; font-weight: 600; letter-spacing: 0; }
+    .overview__stat p { margin-top: 5px; color: var(--muted); font-size: 8.5px; }
+    .overview__stat .emoji { display: inline-block; margin-right: 2px; }
+
+    .board { margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+    .board__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .board__head h2 { font-family: var(--font-display); font-size: 15px; letter-spacing: -0.02em; }
+    .board__head p { margin-top: 2px; color: var(--muted); font-size: 9.5px; }
+    .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--soft); }
+    .tab { padding: 5px 9px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 9.5px; font-weight: 700; }
+    .tab:hover { color: var(--ink); }
+    .tab.is-active { background: var(--surface); color: var(--violet); box-shadow: 0 1px 4px rgba(32, 28, 61, .12); }
+
+    .add-form { display: flex; align-items: center; gap: 7px; margin-top: 13px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); transition: border-color .2s ease, background .2s ease; }
+    .add-form:focus-within { border-color: var(--violet); background: var(--surface); }
+    .add-form input[type="text"] { flex: 1; min-width: 0; padding: 5px 6px; border: 0; background: transparent; font-size: 11px; outline: none; }
+    .add-form input::placeholder { color: var(--muted); }
+    .add-form select { max-width: 108px; padding: 5px 6px; border: 0; border-radius: 6px; background: var(--surface); color: var(--muted); font-size: 9px; font-weight: 600; outline: none; }
+    .add-form select:hover { color: var(--ink); }
+    .add-btn { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border: 0; border-radius: 7px; background: var(--violet); color: #fff; font-size: 17px; line-height: 1; transition: background .2s ease, transform .2s var(--ease); }
+    .add-btn:hover { background: #5a49d6; transform: rotate(90deg); }
+
+    .task-list { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
+    .task { display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px dashed var(--line); animation: taskIn .3s var(--ease); }
+    .task:last-child { border-bottom: 0; }
+    .task__check { display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; border: 1.5px solid var(--line); border-radius: 6px; background: var(--surface); color: transparent; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+    .task__check svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .task__check:hover { border-color: var(--violet); }
+    .task__main { flex: 1; min-width: 0; }
+    .task__title { display: block; font-size: 11.5px; font-weight: 600; line-height: 1.4; transition: color .2s ease; }
+    .task__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+    .tag { padding: 2px 6px; border-radius: 4px; background: var(--soft); color: var(--muted); font-size: 7.5px; font-weight: 700; letter-spacing: .03em; }
+    .tag--high { background: #ffe9e5; color: #c04431; }
+    .tag--med { background: #fff4d8; color: #96660a; }
+    .tag--low { background: #e4f8f0; color: #16815e; }
+    .tag--subject { background: var(--violet-soft); color: var(--violet); }
+    .task__due { color: var(--muted); font-size: 8px; }
+    .task__due.late { color: var(--coral); font-weight: 700; }
+    .task__del { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 13px; opacity: 0; transition: opacity .18s ease, background .18s ease, color .18s ease; }
+    .task:hover .task__del, .task__del:focus-visible { opacity: 1; }
+    .task__del:hover { background: #ffe9e5; color: var(--coral); }
+    .task.is-done .task__title { color: var(--muted); text-decoration: line-through; text-decoration-color: #b9b3cd; }
+    .task.is-done .task__check { border-color: var(--mint); background: var(--mint); color: #fff; }
+    .task.is-done .tag { opacity: .6; }
+
+    .empty { padding: 26px 10px; text-align: center; }
+    .empty span { display: block; font-size: 30px; }
+    .empty b { display: block; margin-top: 6px; font-family: var(--font-display); font-size: 13px; }
+    .empty p { margin-top: 2px; color: var(--muted); font-size: 9.5px; }
+
+    .board__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .board__foot p { color: var(--muted); font-size: 8.5px; }
+    .clear-btn { padding: 3px 7px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 8.5px; font-weight: 600; }
+    .clear-btn:hover { background: #ffe9e5; color: var(--coral); }
+    .all-done { display: none; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; border: 1px solid #bdebd9; border-radius: 9px; background: #e9faf3; color: #116b4d; font-size: 10px; font-weight: 600; }
+    .all-done.is-show { display: flex; }
+
+    .toast { position: fixed; left: 50%; bottom: 16px; z-index: 20; transform: translate(-50%, 12px); padding: 8px 13px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 9.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s var(--ease); }
+    .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes taskIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 68% { transform: rotate(16deg); } 76% { transform: rotate(-8deg); } 84% { transform: rotate(12deg); } }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px; padding: 11px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .nav { flex-direction: row; gap: 2px; }
+      .nav__label, .focus-card, .profile, .brand small { display: none; }
+      .nav button { width: auto; padding: 7px 9px; font-size: 10px; }
+      .overview { grid-template-columns: 1fr 1fr; }
+      .overview__card:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      .main { padding: 18px 14px 24px; }
+      .overview { grid-template-columns: 1fr; }
+      .overview__card:first-child { grid-column: auto; }
+      .board { padding: 13px; }
+      .add-form { flex-wrap: wrap; }
+      .add-form input[type="text"] { flex: 1 1 100%; }
+      .add-form select { flex: 1; max-width: none; }
+      .add-btn { width: 30px; }
+      .tabs { width: 100%; }
+      .tab { flex: 1; }
+      .task__del { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#">
+        <span class="brand__mark" aria-hidden="true">✎</span>
+        <span><b>StudyFlow</b><small>Rapi, tenang, selesai</small></span>
+      </a>
+
+      <nav class="nav" aria-label="Navigasi StudyFlow">
+        <p class="nav__label">Menu</p>
+        <button class="is-active" type="button">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg>
+          Hari ini
+        </button>
+        <button type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          Semua tugas
+        </button>
+        <button type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3"/></svg>
+          Fokus
+        </button>
+        <button type="button">
+          <svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+          Statistik
+        </button>
+      </nav>
+
+      <div class="focus-card">
+        <b>🎯 Sesi fokus</b>
+        <p>25 menit tanpa distraksi. Kamu sudah 2 sesi hari ini.</p>
+        <div class="focus-card__bar"><i></i></div>
+      </div>
+
+      <div class="profile">
+        <span class="avatar">AR</span>
+        <div><b>Alya Rahma</b><small>X RPL 1 · 6 tugas</small></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="date">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg>
+            <span id="today">Selasa, 10 Maret 2026</span>
+          </p>
+          <h1 id="greeting">Selamat pagi, Alya <span>👋</span></h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" type="button" id="focusBtn" aria-label="Mulai sesi fokus">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
+          </button>
+          <span class="avatar avatar--top">AR</span>
+        </div>
+      </header>
+
+      <section class="overview" aria-label="Ringkasan hari ini">
+        <article class="overview__card progress">
+          <div class="ring" aria-hidden="true">
+            <svg viewBox="0 0 76 76">
+              <circle class="track" cx="38" cy="38" r="28"></circle>
+              <circle class="value" id="ringValue" cx="38" cy="38" r="28"></circle>
+            </svg>
+            <div class="ring__label"><b id="ringPct">0%</b><span>selesai</span></div>
+          </div>
+          <div>
+            <h2>Progres hari ini</h2>
+            <p id="progressText"><b>0 dari 6</b> tugas selesai. Sedikit lagi, jangan berhenti sekarang.</p>
+          </div>
+        </article>
+
+        <article class="overview__card overview__stat">
+          <span>Streak belajar</span>
+          <b><span class="emoji">🔥</span>5 <small>hari</small></b>
+          <p>Rekor terbaikmu: 9 hari</p>
+        </article>
+
+        <article class="overview__card overview__stat">
+          <span>Waktu fokus</span>
+          <b>2<small>jam</small> 15<small>mnt</small></b>
+          <p>+40 menit dari kemarin</p>
+        </article>
+      </section>
+
+      <section class="board" aria-labelledby="taskHeading">
+        <div class="board__head">
+          <div>
+            <h2 id="taskHeading">Tugas hari ini</h2>
+            <p id="taskSummary">6 tugas · 2 mata pelajaran</p>
+          </div>
+          <div class="tabs" role="group" aria-label="Filter tugas">
+            <button class="tab is-active" type="button" data-tab="all">Semua</button>
+            <button class="tab" type="button" data-tab="active">Aktif</button>
+            <button class="tab" type="button" data-tab="done">Selesai</button>
+          </div>
+        </div>
+
+        <form class="add-form" id="addForm">
+          <input type="text" id="taskInput" placeholder="Tambah tugas baru…" maxlength="90" autocomplete="off" aria-label="Nama tugas baru" />
+          <select id="subjectSelect" aria-label="Mata pelajaran">
+            <option>Matematika</option>
+            <option>Bahasa Indonesia</option>
+            <option>Sejarah</option>
+            <option>DKV</option>
+            <option>RPL</option>
+            <option>PJOK</option>
+          </select>
+          <select id="prioritySelect" aria-label="Prioritas">
+            <option value="low">Rendah</option>
+            <option value="med" selected>Sedang</option>
+            <option value="high">Tinggi</option>
+          </select>
+          <button class="add-btn" type="submit" aria-label="Tambahkan tugas">+</button>
+        </form>
+
+        <div class="task-list" id="taskList"></div>
+
+        <div class="empty" id="empty" hidden>
+          <span aria-hidden="true">🌤️</span>
+          <b>Belum ada tugas di sini</b>
+          <p>Tambahkan tugas baru atau ubah filter.</p>
+        </div>
+
+        <div class="all-done" id="allDone">
+          <span aria-hidden="true">🎉</span> Semua tugas selesai. Waktunya istirahat sebentar!
+        </div>
+
+        <div class="board__foot">
+          <p id="boardFoot">Data tersimpan otomatis di browser ini.</p>
+          <button class="clear-btn" type="button" id="clearDone">Hapus yang selesai</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const KEY = "studyflow_demo_v1";
+    const seed = [
+      { id: "t1", title: "Latihan soal matematika bab 4", subject: "Matematika", priority: "high", due: "Hari ini", done: false },
+      { id: "t2", title: "Revisi desain poster pameran", subject: "DKV", priority: "med", due: "Besok", done: false },
+      { id: "t3", title: "Baca bab 3 sejarah Indonesia", subject: "Sejarah", priority: "low", due: "Jumat", done: false },
+      { id: "t4", title: "Riset ide game untuk kelompok", subject: "RPL", priority: "high", due: "Hari ini", done: true },
+      { id: "t5", title: "Hafalkan 20 kosakata bahasa Inggris", subject: "Bahasa Indonesia", priority: "med", due: "Kamis", done: false },
+      { id: "t6", title: "Upload video tugas PJOK", subject: "PJOK", priority: "low", due: "Kemarin", done: true }
+    ];
+
+    const listEl = document.getElementById("taskList");
+    const emptyEl = document.getElementById("empty");
+    const allDoneEl = document.getElementById("allDone");
+    const progressText = document.getElementById("progressText");
+    const ringValue = document.getElementById("ringValue");
+    const ringPct = document.getElementById("ringPct");
+    const taskSummary = document.getElementById("taskSummary");
+    const toast = document.getElementById("toast");
+
+    let tasks = load();
+    let tab = "all";
+    let toastTimer;
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) { /* ignore */ }
+      return seed.map((t) => ({ ...t }));
+    }
+
+    function persist() {
+      try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch (e) { /* ignore */ }
+    }
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("is-show"), 2000);
+    }
+
+    const PRIORITY = {
+      high: { label: "Tinggi", cls: "high" },
+      med: { label: "Sedang", cls: "med" },
+      low: { label: "Rendah", cls: "low" }
+    };
+
+    function filtered() {
+      if (tab === "active") return tasks.filter((t) => !t.done);
+      if (tab === "done") return tasks.filter((t) => t.done);
+      return tasks;
+    }
+
+    function render() {
+      const list = filtered();
+      listEl.innerHTML = list.map((t) => {
+        const p = PRIORITY[t.priority] || PRIORITY.med;
+        return `
+          <div class="task ${t.done ? "is-done" : ""}" data-id="${t.id}">
+            <button class="task__check" type="button" data-toggle="${t.id}" aria-label="${t.done ? "Tandai belum selesai" : "Tandai selesai"}: ${escape(t.title)}" aria-pressed="${t.done}">
+              <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>
+            </button>
+            <div class="task__main">
+              <span class="task__title">${escape(t.title)}</span>
+              <div class="task__meta">
+                <span class="tag tag--subject">${escape(t.subject)}</span>
+                <span class="tag tag--${p.cls}">${p.label}</span>
+                <span class="task__due ${t.due === "Kemarin" ? "late" : ""}">${escape(t.due)}</span>
+              </div>
+            </div>
+            <button class="task__del" type="button" data-delete="${t.id}" aria-label="Hapus tugas: ${escape(t.title)}">✕</button>
+          </div>
+        `;
+      }).join("");
+
+      emptyEl.hidden = list.length !== 0;
+      listEl.hidden = list.length === 0;
+
+      const done = tasks.filter((t) => t.done).length;
+      const total = tasks.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const offset = 176 - (176 * pct) / 100;
+      ringValue.style.strokeDashoffset = String(offset);
+      ringPct.textContent = pct + "%";
+      progressText.innerHTML = pct === 100 && total
+        ? "<b>Semua tugas selesai.</b> Kerja bagus hari ini!"
+        : `<b>${done} dari ${total}</b> tugas selesai. ${pct >= 50 ? "Sedikit lagi, pertahankan ritmenya." : "Mulai dari yang paling kecil dulu, ya."}`;
+      const subjects = new Set(tasks.map((t) => t.subject)).size;
+      taskSummary.textContent = `${total} tugas · ${subjects} mata pelajaran`;
+      allDoneEl.classList.toggle("is-show", total > 0 && done === total);
+      document.getElementById("boardFoot").textContent = `${done} selesai · ${total - done} tersisa · tersimpan otomatis`;
+      persist();
+    }
+
+    function escape(text) {
+      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tab = btn.dataset.tab;
+        document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("is-active", b === btn));
+        render();
+      });
+    });
+
+    document.getElementById("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("taskInput");
+      const title = input.value.trim();
+      if (!title) {
+        input.focus();
+        showToast("Tulis nama tugasnya dulu, ya.");
+        return;
+      }
+      if (tasks.length >= 30) {
+        showToast("Demo ini menyimpan maksimal 30 tugas.");
+        return;
+      }
+      tasks.unshift({
+        id: "t" + Date.now().toString(36),
+        title,
+        subject: document.getElementById("subjectSelect").value,
+        priority: document.getElementById("prioritySelect").value,
+        due: "Hari ini",
+        done: false
+      });
+      input.value = "";
+      tab = "all";
+      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === "all"));
+      render();
+      showToast("Tugas ditambahkan.");
+      input.focus();
+    });
+
+    listEl.addEventListener("click", (e) => {
+      const toggle = e.target.closest("[data-toggle]");
+      if (toggle) {
+        const task = tasks.find((t) => t.id === toggle.dataset.toggle);
+        if (task) {
+          task.done = !task.done;
+          render();
+          showToast(task.done ? "Satu tugas selesai. Mantap!" : "Tugas dikembalikan ke daftar aktif.");
+        }
+        return;
+      }
+      const del = e.target.closest("[data-delete]");
+      if (del) {
+        tasks = tasks.filter((t) => t.id !== del.dataset.delete);
+        render();
+        showToast("Tugas dihapus.");
+      }
+    });
+
+    document.getElementById("clearDone").addEventListener("click", () => {
+      const done = tasks.filter((t) => t.done).length;
+      if (!done) {
+        showToast("Belum ada tugas yang selesai.");
+        return;
+      }
+      tasks = tasks.filter((t) => !t.done);
+      render();
+      showToast(`${done} tugas selesai dibersihkan.`);
+    });
+
+    document.getElementById("focusBtn").addEventListener("click", () => {
+      showToast("Sesi fokus 25 menit dimulai (simulasi). Fokus, ya!");
+    });
+
+    // date & greeting
+    const now = new Date();
+    const jakarta = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
+    document.getElementById("today").textContent = jakarta;
+    const hour = now.getHours();
+    const greet = hour < 11 ? "Selamat pagi" : hour < 15 ? "Selamat siang" : hour < 18 ? "Selamat sore" : "Selamat malam";
+    document.getElementById("greeting").innerHTML = `${greet}, Alya <span>👋</span>`;
+
+    render();
+  </script>
+</body>
+</html>
