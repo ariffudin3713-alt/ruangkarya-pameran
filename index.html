@@ -249,6 +249,29 @@ section{ padding:72px 0; border-bottom:1px solid var(--line); scroll-margin-top:
 .work .problem{ margin:12px 4px 0; padding-top:12px; border-top:1px dashed var(--line); font-size:14px; color:var(--muted); }
 .work .problem b{ color:var(--ink); font-weight:600; }
 .work .chips{ margin:14px 4px 4px; }
+.work{ position:relative; transition:border-color .15s, transform .15s; }
+.work:hover{ border-color:var(--ink); }
+.work h4 a{ color:inherit; text-decoration:none; }
+.work h4 a::after{ content:""; position:absolute; inset:0; border-radius:var(--radius); } /* seluruh kartu bisa diklik */
+.work h4 a:focus-visible{ outline:none; }
+.work:has(h4 a:focus-visible){ outline:2px solid var(--cobalt); outline-offset:3px; }
+.work .creator{ margin:6px 4px 0; font-size:14px; color:var(--muted); }
+.shot{ position:relative; aspect-ratio:16/10; border-radius:5px; overflow:hidden; border:1px solid var(--line); background:#EEE; }
+.shot img{ width:100%; height:100%; object-fit:cover; object-position:top; }
+.poster{ position:absolute; inset:0; display:flex; flex-direction:column; background:var(--c1,#1C2533); color:var(--c3,#F7F5F0); }
+.poster-bar{ display:flex; align-items:center; gap:6px; padding:8px 10px; background:rgba(0,0,0,.25); font:500 11px var(--mono); color:rgba(255,255,255,.75); white-space:nowrap; overflow:hidden; }
+.poster-bar i{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.35); flex:none; }
+.poster-bar span{ overflow:hidden; text-overflow:ellipsis; margin-left:4px; }
+.poster-body{ flex:1; display:flex; flex-direction:column; justify-content:flex-end; padding:16px 18px; gap:8px; }
+.poster-body b{ font-size:clamp(20px,2.4vw,28px); line-height:1.1; letter-spacing:-0.02em; color:#fff; }
+.work.featured .poster-body b{ font-size:clamp(26px,3.6vw,44px); }
+.poster-body em{ align-self:flex-start; font:500 11px var(--mono); font-style:normal; text-transform:uppercase; letter-spacing:.05em; padding:4px 7px; border-radius:4px; background:var(--c2,#F5B83D); color:var(--c1,#111722); }
+.open-hint{ position:absolute; right:10px; top:44px; display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:4px; background:var(--surface); color:var(--ink); font:600 13px var(--sans); border:1px solid var(--ink); opacity:0; transform:translateY(-4px); transition:opacity .15s, transform .15s; }
+.work:hover .open-hint, .work:focus-within .open-hint{ opacity:1; transform:none; }
+.work .open-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:14px 4px 2px; padding-top:12px; border-top:1px dashed var(--line); font-size:14px; }
+.work .open-row span{ font:500 12px var(--mono); color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.work .open-row b{ display:inline-flex; align-items:center; gap:6px; color:var(--cobalt); font-weight:700; white-space:nowrap; }
+.works-empty{ grid-column:1/-1; padding:32px; border:1px dashed var(--line); border-radius:var(--radius); color:var(--muted); text-align:center; }
 
 /* ---------- Lab, PKL, masa depan ---------- */
 .lab-grid{ display:grid; gap:40px; }
@@ -592,67 +615,18 @@ footer .wrap{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:1
       <div>
         <p class="sec-label">Karya Nyata Siswa</p>
         <h3 style="margin-top:14px">Masalah kecil di sekitar, diselesaikan dengan aplikasi.</h3>
-        <p>Contoh proyek yang realistis untuk level SMK. [Ganti dengan karya siswa asli.]</p>
+        <p>Semua karya di bawah bisa langsung dibuka dan dicoba. Klik kartunya.</p>
       </div>
       <div class="filters" role="group" aria-label="Filter kategori proyek">
         <button class="filter" type="button" data-filter="semua" aria-pressed="true">Semua</button>
-        <button class="filter" type="button" data-filter="sistem" aria-pressed="false">Sistem</button>
         <button class="filter" type="button" data-filter="web" aria-pressed="false">Web</button>
-        <button class="filter" type="button" data-filter="mobile" aria-pressed="false">Mobile</button>
         <button class="filter" type="button" data-filter="game" aria-pressed="false">Game</button>
       </div>
     </div>
-    <p class="filter-count" aria-live="polite">Menampilkan 6 proyek</p>
+    <p class="filter-count" aria-live="polite">Memuat karya…</p>
 
-    <div class="works">
-      <article class="work featured" data-cat="sistem web">
-        <div class="ph"><span>[SCREENSHOT] Kasir &amp; Stok Kantin — halaman transaksi · 1600×900</span></div>
-        <div class="meta"><span class="cat">Sistem · Web</span><span>Kelas XI · Tim 4 orang</span></div>
-        <h4>Kasir &amp; Stok Kantin</h4>
-        <p>Pencatatan penjualan harian dengan peringatan stok menipis dan laporan pendapatan per minggu yang bisa diunduh.</p>
-        <p class="problem"><b>Masalah yang diselesaikan:</b> pencatatan manual di buku sering selisih dan stok habis tanpa ketahuan.</p>
-        <div class="chips"><span class="chip">Laravel</span><span class="chip">MySQL</span><span class="chip">Tailwind</span></div>
-      </article>
-
-      <article class="work" data-cat="web mobile">
-        <div class="ph"><span>[SCREENSHOT] Absensi QR — layar scan · 16:10</span></div>
-        <div class="meta"><span class="cat">Web · Mobile</span><span>Kelas XI</span></div>
-        <h4>Absensi QR Kelas</h4>
-        <p>Siswa memindai kode QR, rekap kehadiran langsung tersedia untuk wali kelas.</p>
-        <div class="chips"><span class="chip">PHP</span><span class="chip">MySQL</span><span class="chip">JS</span></div>
-      </article>
-
-      <article class="work" data-cat="game">
-        <div class="ph"><span>[SCREENSHOT] Game 2D — level 1 · 16:10</span></div>
-        <div class="meta"><span class="cat">Game</span><span>Kelas XI</span></div>
-        <h4>Game Platformer 2D "Jalan Pulang"</h4>
-        <p>Tiga level, sistem nyawa, dan papan skor. Aset digambar sendiri oleh tim.</p>
-        <div class="chips"><span class="chip">Godot</span><span class="chip">GDScript</span></div>
-      </article>
-
-      <article class="work" data-cat="mobile">
-        <div class="ph"><span>[SCREENSHOT] Jadwal Piket — tampilan HP · 9:16 di-crop</span></div>
-        <div class="meta"><span class="cat">Mobile</span><span>Kelas XII</span></div>
-        <h4>Jadwal Pelajaran &amp; Piket</h4>
-        <p>Pengingat jadwal harian dan giliran piket yang bisa diatur ketua kelas.</p>
-        <div class="chips"><span class="chip">Flutter</span><span class="chip">Firebase</span></div>
-      </article>
-
-      <article class="work" data-cat="sistem">
-        <div class="ph"><span>[SCREENSHOT] Peminjaman Buku — daftar pinjaman · 16:10</span></div>
-        <div class="meta"><span class="cat">Sistem</span><span>Kelas XII</span></div>
-        <h4>Peminjaman Buku Perpustakaan</h4>
-        <p>Catatan pinjam-kembali, denda otomatis, dan pencarian judul buku.</p>
-        <div class="chips"><span class="chip">PHP</span><span class="chip">MySQL</span></div>
-      </article>
-
-      <article class="work" data-cat="web">
-        <div class="ph"><span>[SCREENSHOT] Web portofolio siswa — beranda · 16:10</span></div>
-        <div class="meta"><span class="cat">Web</span><span>Kelas X</span></div>
-        <h4>Web Portofolio Interaktif</h4>
-        <p>Halaman pribadi berisi profil, karya, dan mode gelap. Proyek pertama hampir semua siswa.</p>
-        <div class="chips"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JS</span></div>
-      </article>
+    <div class="works" id="works">
+      <noscript><p>Aktifkan JavaScript untuk melihat daftar karya, atau buka <a href="pameran/">halaman pameran</a>.</p></noscript>
     </div>
     <p style="margin-top:28px"><a class="btn btn-ghost" href="pameran/">Buka pameran karya siswa (bisa dicoba langsung) <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
   </div>
@@ -833,6 +807,7 @@ footer .wrap{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:1
   </div>
 </footer>
 
+<script src="assets/js/data.js"></script>
 <script>
 (() => {
   "use strict";
@@ -873,24 +848,90 @@ footer .wrap{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:1
     });
   });
 
-  /* Filter karya siswa */
+  /* Karya siswa: diambil dari folder projek/ + karya di assets/js/data.js.
+     Setiap kartu adalah tautan langsung ke proyeknya (tab baru). */
+  const grid = document.getElementById("works");
   const filters = [...document.querySelectorAll(".filter")];
-  const works = [...document.querySelectorAll(".work")];
   const count = document.querySelector(".filter-count");
-  const featured = document.querySelector(".work.featured");
+  let allWorks = [];
+  let currentFilter = "semua";
+
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const PALETTES = [
+    { c1: "#14213D", c2: "#F5B83D", c3: "#F7F5F0" },
+    { c1: "#0F3D3A", c2: "#5FD3B4", c3: "#E2F1EF" },
+    { c1: "#1E2A78", c2: "#8FB3FF", c3: "#E6ECFB" },
+    { c1: "#3B2416", c2: "#F2A65A", c3: "#FCF0D4" },
+    { c1: "#2A1E3B", c2: "#F28FAD", c3: "#F6E6EC" },
+  ];
+  const paletteFor = (key) => PALETTES[[...String(key)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % PALETTES.length];
+  // Path lokal selalu dari root situs; tautan http(s) dibiarkan apa adanya.
+  const toHref = (v) => {
+    const raw = String(v || "").trim();
+    if (!raw) return "";
+    if (/^https?:\/\//i.test(raw) || raw.startsWith("/")) return raw;
+    return "/" + raw.replace(/^\.\//, "");
+  };
+  const shortPath = (href) => { try { return decodeURIComponent(href).replace(/^https?:\/\//, "").replace(/\/$/, ""); } catch { return href; } };
+
+  async function loadFolders() {
+    for (const src of ["/api/projek", "/projek/daftar.json"]) {
+      try {
+        const res = await fetch(src, { cache: "no-store" });
+        if (!res.ok) continue;
+        const list = await res.json();
+        if (Array.isArray(list)) return list;
+      } catch { /* coba sumber berikutnya */ }
+    }
+    return [];
+  }
+
+  function cardHTML(w, featured) {
+    const href = toHref(w.demo);
+    const thumb = toHref(w.thumbnail);
+    const pal = w.palette && w.palette.c1 ? w.palette : paletteFor(w.folder || w.id);
+    const cat = w.category === "game" ? "Game" : "Web";
+    const desc = String(w.description || w.tagline || "");
+    const tech = (Array.isArray(w.tech) ? w.tech : []).slice(0, 4);
+    const verb = w.category === "game" ? "Mainkan" : "Buka proyek";
+    const shot = thumb
+      ? `<img src="${esc(thumb)}" alt="Tampilan ${esc(w.title)}" loading="lazy">`
+      : `<div class="poster" style="--c1:${esc(pal.c1)};--c2:${esc(pal.c2)};--c3:${esc(pal.c3)}" aria-hidden="true">
+           <div class="poster-bar"><i></i><i></i><i></i><span>${esc(shortPath(href))}</span></div>
+           <div class="poster-body"><em>${cat}</em><b>${esc(w.thumbTitle || w.title)}</b></div>
+         </div>`;
+    return `
+      <article class="work${featured ? " featured" : ""}" data-cat="${esc(w.category === "game" ? "game" : "web")}">
+        <div class="shot">${shot}<span class="open-hint" aria-hidden="true">${verb} ↗</span></div>
+        <div class="meta"><span class="cat">${cat}</span><span>${esc(w.className && w.className !== "-" ? w.className : (w.folder ? "Folder projek" : ""))}</span></div>
+        <h4><a href="${esc(href)}" target="_blank" rel="noopener">${esc(w.title)}</a></h4>
+        ${w.creator && w.creator !== "Siswa" ? `<p class="creator">oleh ${esc(w.creator)}</p>` : ""}
+        <p>${esc(desc.length > 150 ? desc.slice(0, 147).trimEnd() + "…" : desc)}</p>
+        ${tech.length ? `<div class="chips">${tech.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
+        <div class="open-row"><span>${esc(shortPath(href))}</span><b>${verb} <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></b></div>
+      </article>`;
+  }
+
+  function renderWorks() {
+    const list = allWorks.filter((w) => currentFilter === "semua" || (w.category === "game" ? "game" : "web") === currentFilter);
+    grid.innerHTML = list.length
+      ? list.map((w, i) => cardHTML(w, currentFilter === "semua" && i === 0)).join("")
+      : `<p class="works-empty">Belum ada karya di kategori ini.</p>`;
+    count.textContent = `Menampilkan ${list.length} proyek · klik kartu untuk membuka di tab baru`;
+  }
+
   filters.forEach((btn) => btn.addEventListener("click", () => {
-    const key = btn.dataset.filter;
+    currentFilter = btn.dataset.filter;
     filters.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-    let shown = 0;
-    works.forEach((w) => {
-      const match = key === "semua" || w.dataset.cat.split(" ").includes(key);
-      w.hidden = !match;
-      if (match) shown++;
-    });
-    // Kartu unggulan hanya melebar saat menampilkan semua, supaya grid tetap rapi.
-    if (featured) featured.classList.toggle("featured", key === "semua");
-    count.textContent = `Menampilkan ${shown} proyek`;
+    renderWorks();
   }));
+
+  loadFolders().then((folders) => {
+    const seed = Array.isArray(window.PAMERAN_SEED) ? window.PAMERAN_SEED : [];
+    // Folder siswa terbaru tampil paling depan, lalu karya pameran lainnya.
+    allWorks = [...folders, ...seed].filter((w) => w && w.title && w.demo);
+    renderWorks();
+  });
 
   /* FAQ accordion */
   document.querySelectorAll(".faq-q").forEach((q) => {

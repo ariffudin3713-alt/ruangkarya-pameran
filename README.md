@@ -128,6 +128,9 @@ projek/
 }
 ```
 
+- Gambar sampul kartu (opsional): taruh `cover.png` / `screenshot.jpg` / `thumbnail.webp` di folder,
+  atau isi `"thumbnail": "nama-file.png"` di `karya.json`. Tanpa gambar, kartu memakai poster otomatis.
+- Di beranda (bagian Karya Siswa) dan di galeri `/pameran/`, setiap karya bisa langsung dibuka di tab baru.
 - Path di dalam karya harus **relatif** (`style.css`, `css/style.css`), bukan diawali `/`.
 - Karya yang butuh build (mis. Tailwind) harus sudah di-build; yang ditampilkan adalah file jadinya.
 - Server **tidak** menyajikan file/folder berawalan titik (`.env.local`, `.git`, `.vercel`) maupun `node_modules`.

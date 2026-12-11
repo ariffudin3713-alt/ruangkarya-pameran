@@ -405,6 +405,8 @@
     const catLabel = work.category === "game" ? "Game" : "Web App";
     const tagline = work.tagline || (work.category === "game" ? "Game seru buatan siswa" : "Karya web buatan siswa");
     const actionLabel = work.category === "game" ? "Mainkan" : "Buka";
+    // Karya yang punya alamat demo dibuka langsung di tab baru.
+    const openHref = resolveHref(work.demo);
     const actionIcon = work.category === "game"
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="fill:none"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
@@ -437,10 +439,15 @@
           </div>
           <div class="card__actions">
             <button class="btn btn--outline" type="button" data-action="detail" data-id="${escapeHTML(work.id)}">Lihat Detail</button>
-            <button class="btn btn--primary" type="button" data-action="play" data-id="${escapeHTML(work.id)}">
+            ${openHref
+              ? `<a class="btn btn--primary" href="${escapeHTML(openHref)}" target="_blank" rel="noopener" aria-label="${actionLabel} ${escapeHTML(work.title)} di tab baru">
               ${actionIcon}
               ${actionLabel}
-            </button>
+            </a>`
+              : `<button class="btn btn--primary" type="button" data-action="play" data-id="${escapeHTML(work.id)}">
+              ${actionIcon}
+              ${actionLabel}
+            </button>`}
           </div>
         </div>
       </article>

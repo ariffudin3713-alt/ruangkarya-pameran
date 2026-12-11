@@ -69,6 +69,15 @@ export async function scanProjek() {
     }
 
     const meta = await readMeta(dir);
+
+    // Gambar sampul: karya.json "thumbnail", atau cover/screenshot/thumbnail.(png|jpg|jpeg|webp) di folder.
+    let thumbFile = "";
+    const files = await readdir(dir).catch(() => []);
+    if (typeof meta.thumbnail === "string" && files.includes(meta.thumbnail)) {
+      thumbFile = meta.thumbnail;
+    } else {
+      thumbFile = files.find((f) => /^(cover|screenshot|thumbnail|sampul)\.(png|jpe?g|webp)$/i.test(f)) || "";
+    }
     const title = pickTag(html, /<title[^>]*>([\s\S]*?)<\/title>/i) || entry.name;
     const description =
       pickTag(html, /<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i) ||
@@ -91,6 +100,7 @@ export async function scanProjek() {
       tech: toList(meta.tech).length ? toList(meta.tech) : ["HTML", "CSS", "JavaScript"],
       howTo: toList(meta.howTo).length ? toList(meta.howTo) : ["Buka pratinjau dan coba langsung di browser."],
       demo: "projek/" + encodeURIComponent(entry.name) + "/",
+      thumbnail: thumbFile ? "projek/" + encodeURIComponent(entry.name) + "/" + encodeURIComponent(thumbFile) : "",
       repo: typeof meta.repo === "string" ? meta.repo : "",
       baseLikes: Number(meta.baseLikes) || 0,
       palette: meta.palette && typeof meta.palette === "object" ? meta.palette : null,
